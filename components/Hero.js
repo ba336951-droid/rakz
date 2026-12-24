@@ -32,6 +32,7 @@ export default function Hero({ slides }) {
             {b.kicker && <span className={`inline-block rounded-full ${b.theme === 'studio' ? 'bg-ink text-white' : 'bg-white/20'} backdrop-blur px-3.5 py-1.5 text-xs sm:text-sm font-semibold mb-4`}>{b.kicker}</span>}
             <h2 className="text-3xl sm:text-5xl font-extrabold leading-tight sm:leading-[1.2]">{b.title}</h2>
             {b.subtitle && <p className="mt-3 sm:mt-4 text-base sm:text-xl opacity-90 leading-8">{b.subtitle}</p>}
+            {b.points && <ul className="mt-4 sm:mt-5 grid sm:grid-cols-2 gap-x-6 gap-y-2.5 text-[15px] sm:text-lg font-semibold">{b.points.map(t => <li key={t} className="flex items-start gap-2.5"><span className="mt-1 shrink-0 w-5 h-5 rounded-full bg-amber-400 text-ink grid place-items-center text-xs">✓</span>{t}</li>)}</ul>}
             {b.cta_text && <Link href={b.cta_link || '/products'} className={`btn mt-6 sm:mt-8 ${b.theme === 'studio' ? 'bg-ink !text-white' : 'bg-white !text-ink'} !px-7 !py-3.5 text-base shadow-xl hover:scale-[1.03]`}>{b.cta_text}</Link>}
           </div>
         </div>)}

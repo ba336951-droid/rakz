@@ -4,7 +4,7 @@ import { listProducts, listCategories } from '@/lib/store';
 import { Grid, Section, Trust } from '@/components/Bits';
 import { Star } from '@/components/icons';
 import Hero from '@/components/Hero';
-import { Benefits, Testimonials } from '@/components/Marketing';
+import { Benefits, Testimonials, AppPreview } from '@/components/Marketing';
 
 export default async function Home() {
   const s = publicSettings(await getSettings());
@@ -18,9 +18,8 @@ export default async function Home() {
   const slides = banners.length ? banners : [
     { theme: 'studio', art: 'camera', kicker: 'بدون كهرباء · بدون واي فاي', title: 'راقب مكانك من جوالك وأنت في بيتك', subtitle: 'كاميرا على الطاقة الشمسية بشريحة 4G — تركّبها في المزرعة أو الاستراحة وتشتغل من نفسها.', cta_text: 'اطلبها الآن', cta_link: '/products' },
     { theme: 'dark', kicker: '★★★★★ تقييم العملاء', title: '«مر عليها مطر وعجاج فوق السنة ولا تأثرت»', subtitle: 'أبو سعد — عميل اشترى الكاميرا. اقرأ بقية تقييمات عملائنا.', cta_text: 'اقرأ التقييمات', cta_link: '/#reviews' },
-    { theme: 'accent', kicker: 'توصيل لكل مدن المملكة', title: freeMin ? `شحن مجاني للطلبات فوق ${freeMin} ر.س` : 'توصيل سريع إلى باب بيتك', subtitle: `يصلك طلبك خلال ${s.delivery_days} أيام عمل${s.pay.cod ? '، وادفع عند الاستلام إن أحببت' : ''}.`, cta_text: 'اطلب الآن', cta_link: '/products' },
+    { theme: 'studio', art: 'camera', kicker: 'وش تحصل عليه مع الكاميرا', title: 'كاميرتين، لوح شمسي، وراحة بال', points: ['تشتغل بدون كهرباء ولا تمديدات', 'ما تحتاج واي فاي — شريحة 4G', 'تشوف مكانك من جوالك وين ما كنت', 'عدستان: ثابتة ومتحركة', 'تتحمّل المطر والعجاج', 'نشرح لك التركيب ونبقى معك'], cta_text: 'اطلبها الآن', cta_link: '/products' },
     ...(s.pay.tamara ? [{ theme: 'light', kicker: 'اشترِ الآن وادفع لاحقًا', title: 'قسّطها على 4 دفعات مع تمارا', subtitle: 'بدون فوائد وبدون رسوم — اختر تمارا عند الدفع.', cta_text: 'تسوّق بالتقسيط', cta_link: '/products' }] : []),
-    { theme: 'brand', kicker: 'ما نتركك بعد الشراء', title: 'نشرح لك التركيب ونرد على استفساراتك', subtitle: 'سجّل دخولك وتابع طلبك من حسابك لحظة بلحظة.', cta_text: 'تتبّع طلبك', cta_link: '/track' },
   ];
   const empty = !fresh.length;
   const ld = { '@context': 'https://schema.org', '@type': 'Store', name: s.name, description: s.description || s.tagline, telephone: s.phone || undefined, email: s.email || undefined, image: s.logo || undefined };
@@ -29,6 +28,7 @@ export default async function Home() {
     <Hero slides={slides} />
     <div className="mt-5 sm:mt-7"><Trust s={s} /></div>
     {featured.length > 0 && <Section title="اختيارنا لك" sub="منتجات مميزة ننصحك بها" href="/products"><Grid products={featured} lowStock={s.low_stock} /></Section>}
+    <AppPreview />
     <Testimonials />
     <Benefits />
     {cats.length > 0 && <Section title="تسوّق حسب القسم">
