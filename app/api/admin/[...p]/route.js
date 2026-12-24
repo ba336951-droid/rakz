@@ -90,7 +90,8 @@ async function handle(req, ctx) {
     const days = Math.min(365, Math.max(1, parseInt(q.get('days')) || 30));
     const since = sql`now() - make_interval(days => ${days})`;
     const good = sql`status not in ('cancelled','returned','awaiting_payment')`;
-    const [[k], series, [f], top, sources, devices, pays, low, [live], cities, [pend]] = await Promise.all([
+    const prev = sql`created_at >= now() - make_interval(days => ${days * 2}) and created_at < now() - make_interval(days => ${days})`;
+    const [[k], series, [f], top, sources, devices, pays, low, [live], cities, [pend], [pk], recent, [ex], stock] = await Promise.all([
       sql`select coalesce(sum(total),0)::float revenue, count(*)::int orders, coalesce(avg(total),0)::float aov, count(distinct customer_id)::int buyers,
             coalesce(sum(total) filter (where created_at >= current_date),0)::float today_rev, count(*) filter (where created_at >= current_date)::int today_orders
           from orders where ${good} and created_at >= ${since}`,
@@ -113,8 +114,19 @@ async function handle(req, ctx) {
       sql`select city, count(*)::int c, sum(total)::float r from orders where ${good} and created_at >= ${since} group by 1 order by 2 desc limit 6`,
       sql`select count(*) filter (where status='new')::int fresh, (select count(*)::int from carts where not recovered and updated_at < now() - interval '30 minutes' and updated_at > now() - interval '14 days') carts,
             (select count(*)::int from reviews where not approved) reviews, (select count(*)::int from products) products from orders`,
+      sql`select coalesce(sum(total),0)::float revenue, count(*)::int orders, coalesce(avg(total),0)::float aov,
+            (select count(*)::int from visitors where first_seen >= now() - make_interval(days => ${days * 2}) and first_seen < now() - make_interval(days => ${days})) visitors
+          from orders where ${good} and ${prev}`,
+      sql`select id, no, name, city, total::float total, status, pay_method, pay_status, created_at from orders order by created_at desc limit 7`,
+      sql`select count(*) filter (where status='awaiting_payment')::int awaiting, coalesce(sum(total) filter (where status='awaiting_payment'),0)::float awaiting_sum,
+            count(*) filter (where status='cancelled')::int cancelled, count(*) filter (where status='returned')::int returned,
+            coalesce(sum(discount) filter (where ${good}),0)::float discounts, count(*) filter (where ${good} and coupon is not null)::int with_coupon,
+            (select coalesce(sum((l->>'qty')::int),0)::int from orders o2, jsonb_array_elements(o2.items) l where o2.status not in ('cancelled','returned','awaiting_payment') and o2.created_at >= ${since}) units,
+            (select count(*)::int from customers) customers, (select count(*)::int from customers where first_seen >= ${since}) new_customers
+          from orders where created_at >= ${since}`,
+      sql`select id, name, stock, track_stock, active from products order by active desc, stock limit 8`,
     ]);
-    return json({ kpi: k, series, funnel: f, top, sources, devices, pays, low, live: live.c, cities, pending: pend, days });
+    return json({ kpi: k, prev: pk, recent, extra: ex, stock, series, funnel: f, top, sources, devices, pays, low, live: live.c, cities, pending: pend, days });
   }
   if (route === 'GET live') {
     const rows = await sql`select v.*, c.name customer, c.phone from visitors v left join customers c on c.id=v.customer_id where v.last_seen > now() - interval '2 minutes' and v.left_at is null order by v.last_seen desc limit 100`;
