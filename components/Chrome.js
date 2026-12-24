@@ -3,7 +3,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useShop, CartButton } from './Shop';
-import { Search, Menu, X, Pin } from './icons';
+import { Search, Menu, X, Pin, User } from './icons';
 
 export function Logo({ s, className = '' }) {
   return <Link href="/" className={`flex items-center gap-2 font-extrabold text-xl tracking-tight ${className}`} aria-label={s.name}>
@@ -26,6 +26,7 @@ export function Header({ categories }) {
         {SearchBox({ cls: 'hidden md:block flex-1 max-w-xl mx-auto' })}
         <div className="flex items-center gap-1 mr-auto md:mr-0">
           <Link href="/track" className="hidden sm:flex items-center gap-1.5 text-sm text-slate-600 hover:text-brand px-3 py-2"><Pin className="w-4 h-4" />تتبّع طلبك</Link>
+          <Link href="/account" aria-label="حسابي" className="flex items-center gap-1.5 text-sm text-slate-600 hover:text-brand p-2.5 sm:px-3 rounded-xl hover:bg-slate-100 transition"><User className="w-6 h-6 sm:w-5 sm:h-5" /><span className="hidden sm:inline">حسابي</span></Link>
           <CartButton />
         </div>
       </div>
@@ -44,6 +45,7 @@ export function Header({ categories }) {
           <Link className="py-3.5" href="/products">كل المنتجات</Link>
           <Link className="py-3.5 text-rose-600" href="/products?sale=1">العروض</Link>
           {categories.map(c => <Link key={c.id} className="py-3.5" href={`/products?cat=${c.slug}`}>{c.name}</Link>)}
+          <Link className="py-3.5" href="/account">حسابي وطلباتي</Link>
           <Link className="py-3.5" href="/track">تتبّع طلبك</Link>
         </div>
       </div>

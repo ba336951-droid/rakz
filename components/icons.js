@@ -16,6 +16,7 @@ export const Trash = I(['M4 7h16', 'M9 7V4h6v3', 'M6 7l1 13h10l1-13']);
 export const Chevron = I(['M15 6l-6 6l6 6']);
 export const Tag = I(['M3 12V4h8l10 10l-8 8L3 12z', 'M7.5 8h.01']);
 export const Clock = I(['M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0', 'M12 7v5l3 2']);
+export const User = I(['M8 8a4 4 0 1 0 8 0a4 4 0 1 0 -8 0', 'M4 20c0-3.6 3.6-6 8-6s8 2.4 8 6']);
 export const Pin = I(['M12 21s7-6.2 7-11a7 7 0 1 0 -14 0c0 4.8 7 11 7 11z', 'M9.5 10a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0']);
 export function Star({ className = 'w-4 h-4', on = true }) {
   return <svg viewBox="0 0 24 24" className={className} fill={on ? '#f59e0b' : '#e2e8f0'} aria-hidden="true"><path d="M12 2.5l2.9 6l6.6.9l-4.8 4.6l1.2 6.5L12 17.4l-5.9 3.1l1.2-6.5L2.5 9.4l6.6-.9z" /></svg>;

@@ -14,6 +14,8 @@ export default function Checkout() {
   const [pay, setPay] = useState(methods[0] || '');
   const [err, setErr] = useState(''); const [busy, setBusy] = useState(false);
   const started = useRef(false);
+  const [me, setMe] = useState(undefined);
+  useEffect(() => { fetch('/api/account').then(r => r.json()).then(j => { if (!j.customer) { location.replace('/account?next=/checkout'); return; } setMe(j.customer); setF(x => ({ ...x, name: x.name || j.customer.name || '', city: x.city || j.customer.city || '', address: x.address || j.customer.address || '', email: x.email || j.customer.email || '', phone: j.customer.phone })); }).catch(() => setMe(null)); }, []);
   useEffect(() => { try { const d = JSON.parse(localStorage.getItem('addr')); if (d) setF(x => ({ ...x, ...d, notes: '' })); } catch {} }, []);
   useEffect(() => { if (cart?.lines?.length && !started.current) { started.current = true; track('checkout_start', { value: cart.total, ids: cart.lines.map(l => l.id) }); } }, [cart, track]);
   // Re-price with the chosen payment method (COD fee) and save contact info so an abandoned checkout can be followed up.
@@ -22,12 +24,15 @@ export default function Checkout() {
 
   if (loaded && !items.length) return <div className="container-x py-20 text-center"><h1 className="text-2xl font-extrabold">سلتك فارغة</h1><p className="text-slate-500 mt-2">أضف منتجات إلى السلة لإتمام الطلب.</p><Link href="/products" className="btn btn-brand mt-6">تصفّح المنتجات</Link></div>;
 
+  if (me === undefined) return <div className="container-x py-24 text-center text-slate-400">جارٍ التحميل...</div>;
+
   const submit = async e => {
     e.preventDefault(); if (busy) return; setErr(''); setBusy(true);
     try {
       localStorage.setItem('addr', JSON.stringify(f));
       const r = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...f, pay, items, coupon, total: cart?.total, vid: vid(), utm: utm() }) });
       const j = await r.json();
+      if (j.login) { location.href = '/account?next=/checkout'; return; }
       if (!r.ok) { setErr(j.error || 'حدث خطأ، حاول مرة أخرى'); setBusy(false); if (j.cart) reprice(items, coupon, { pay }); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
       if (j.redirect.startsWith('/')) clear(); else sessionStorage.setItem('paying', '1');
       location.href = j.redirect;
@@ -44,7 +49,7 @@ export default function Checkout() {
         <section className="card p-5 sm:p-6"><h2 className="font-bold text-lg mb-4">1. بيانات الاستلام</h2>
           <div className="grid sm:grid-cols-2 gap-4">
             {L({ label: 'الاسم الكامل', children: <input className="input" required minLength={3} maxLength={80} autoComplete="name" value={f.name} onChange={set('name')} /> })}
-            {L({ label: 'رقم الجوال', children: <input className="input" required inputMode="tel" dir="ltr" style={{ textAlign: 'right' }} placeholder="05XXXXXXXX" autoComplete="tel" value={f.phone} onChange={set('phone')} /> })}
+            {L({ label: 'رقم الجوال', children: <input dir="ltr" style={{ textAlign: 'right' }} readOnly aria-readonly="true" value={f.phone} className="input bg-slate-50 text-slate-500" /> })}
             {L({ label: 'المدينة', children: <select className="input" required value={f.city} onChange={set('city')}><option value="">اختر المدينة</option>{CITIES.map(c => <option key={c}>{c}</option>)}</select> })}
             {L({ label: 'الحي', opt: true, children: <input className="input" maxLength={80} value={f.district} onChange={set('district')} /> })}
             <div className="sm:col-span-2">{L({ label: 'العنوان بالتفصيل', children: <input className="input" required minLength={5} maxLength={300} placeholder="الشارع، رقم المبنى، أقرب معلم أو العنوان الوطني المختصر" autoComplete="street-address" value={f.address} onChange={set('address')} /> })}</div>

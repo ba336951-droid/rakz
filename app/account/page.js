@@ -1,0 +1,58 @@
+'use client';
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { money } from '@/components/Shop';
+
+export default function Account() {
+  const [me, setMe] = useState(undefined); const [orders, setOrders] = useState([]);
+  const [mode, setMode] = useState('login');
+  const [f, setF] = useState({ name: '', phone: '', password: '' });
+  const [err, setErr] = useState(''); const [busy, setBusy] = useState(false);
+  const load = () => fetch('/api/account').then(r => r.json()).then(j => { setMe(j.customer); setOrders(j.orders || []); }).catch(() => setMe(null));
+  useEffect(() => { load(); }, []);
+  const next = () => { const n = new URLSearchParams(location.search).get('next'); return n && n.startsWith('/') && !n.startsWith('//') ? n : null; };
+  const submit = async e => {
+    e.preventDefault(); if (busy) return; setErr(''); setBusy(true);
+    try {
+      const r = await fetch('/api/account', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...f, action: mode }) });
+      const j = await r.json();
+      if (!r.ok) { setErr(j.error || 'حدث خطأ، حاول مرة أخرى'); setBusy(false); return; }
+      const n = next(); if (n) { location.href = n; return; }
+      await load(); setBusy(false);
+    } catch { setErr('تعذّر الاتصال، تحقق من الإنترنت وحاول مرة أخرى'); setBusy(false); }
+  };
+  const logout = async () => { await fetch('/api/account', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'logout' }) }); location.href = '/'; };
+  const set = k => e => setF({ ...f, [k]: e.target.value });
+
+  if (me === undefined) return <div className="container-x py-24 text-center text-slate-400">جارٍ التحميل...</div>;
+  if (!me) return <div className="container-x py-10 sm:py-16 max-w-md"><title>حسابي</title>
+    <div className="card p-6 sm:p-7">
+      <h1 className="text-2xl font-extrabold text-center">{mode === 'login' ? 'تسجيل الدخول' : 'إنشاء حساب'}</h1>
+      <p className="text-slate-500 text-center mt-2 text-sm">{mode === 'login' ? 'ادخل برقم جوالك وكلمة المرور' : 'حساب واحد لطلباتك وتتبّعها'}</p>
+      <div className="mt-5 grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1 text-sm font-semibold">
+        {[['login', 'تسجيل الدخول'], ['register', 'حساب جديد']].map(([k, t]) => <button key={k} type="button" onClick={() => { setMode(k); setErr(''); }} className={`rounded-lg py-2.5 transition ${mode === k ? 'bg-white shadow-sm' : 'text-slate-500'}`}>{t}</button>)}
+      </div>
+      {err && <div role="alert" className="mt-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 text-sm font-medium">{err}</div>}
+      <form onSubmit={submit} className="mt-5 space-y-4">
+        {mode === 'register' && <label className="block"><span className="text-sm font-semibold mb-1.5 block">الاسم الكامل</span><input className="input" required minLength={3} maxLength={80} autoComplete="name" value={f.name} onChange={set('name')} /></label>}
+        <label className="block"><span className="text-sm font-semibold mb-1.5 block">رقم الجوال</span><input className="input" required inputMode="tel" dir="ltr" style={{ textAlign: 'right' }} placeholder="05XXXXXXXX" autoComplete="tel" value={f.phone} onChange={set('phone')} /></label>
+        <label className="block"><span className="text-sm font-semibold mb-1.5 block">كلمة المرور</span><input className="input" required type="password" dir="ltr" style={{ textAlign: 'right' }} minLength={mode === 'register' ? 8 : 1} maxLength={100} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} value={f.password} onChange={set('password')} />{mode === 'register' && <span className="text-xs text-slate-400 mt-1 block">8 أحرف على الأقل</span>}</label>
+        <button disabled={busy} className="btn btn-brand w-full !py-3.5">{busy ? 'لحظة...' : mode === 'login' ? 'دخول' : 'إنشاء الحساب'}</button>
+      </form>
+    </div>
+  </div>;
+
+  return <div className="container-x py-8 sm:py-12 max-w-3xl"><title>حسابي</title>
+    <div className="card p-5 sm:p-6 flex items-center gap-4">
+      <span className="w-14 h-14 rounded-full bg-brand text-white grid place-items-center text-2xl font-extrabold shrink-0">{[...me.name][0]}</span>
+      <div className="flex-1 min-w-0"><h1 className="text-xl font-extrabold truncate">{me.name}</h1><div className="text-slate-500 text-sm" dir="ltr" style={{ textAlign: 'right' }}>{me.phone}</div></div>
+      <button onClick={logout} className="btn !py-2 !px-4 text-sm border border-slate-200">تسجيل الخروج</button>
+    </div>
+    <h2 className="font-bold text-lg mt-8 mb-3">طلباتي</h2>
+    {!orders.length ? <div className="card p-10 text-center"><p className="font-semibold">لا توجد طلبات بعد</p><p className="text-sm text-slate-500 mt-1">طلباتك وحالتها تظهر هنا.</p><Link href="/products" className="btn btn-brand mt-5">تصفّح المنتجات</Link></div>
+      : <div className="space-y-3">{orders.map(o => <Link key={o.no} href={`/order/${o.no}?t=${o.token}`} className="card p-4 sm:p-5 flex items-center gap-4 hover:border-slate-300 transition">
+        <div className="flex-1 min-w-0"><div className="font-bold">طلب #{o.no}</div><div className="text-sm text-slate-500 mt-0.5">{new Date(o.created_at).toLocaleDateString('ar-SA-u-ca-gregory', { year: 'numeric', month: 'long', day: 'numeric' })} · {o.n} منتج</div></div>
+        <div className="text-left"><div className="font-extrabold">{money(o.total)}</div><div className="text-xs mt-1 inline-block rounded-full bg-slate-100 px-2.5 py-1 font-semibold">{o.status_label}</div></div>
+      </Link>)}</div>}
+  </div>;
+}
