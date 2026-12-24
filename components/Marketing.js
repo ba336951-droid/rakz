@@ -100,15 +100,6 @@ export function Testimonials() {
   </section>;
 }
 
-function Feed({ label, time, children }) {
-  return <div className="relative rounded-xl overflow-hidden bg-slate-800">
-    <svg viewBox="0 0 320 180" className="block w-full" aria-hidden="true">{children}</svg>
-    <span className="absolute top-2 right-2 flex items-center gap-1 rounded bg-black/55 px-1.5 py-0.5 text-[9px] font-bold text-white"><span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" />مباشر</span>
-    <span className="absolute top-2 left-2 rounded bg-black/55 px-1.5 py-0.5 text-[9px] text-white" dir="ltr">{time}</span>
-    <span className="absolute bottom-2 right-2 rounded bg-black/55 px-1.5 py-0.5 text-[10px] font-semibold text-white">{label}</span>
-  </div>;
-}
-
 export function AppPreview() {
   return <section className="container-x py-8 sm:py-12">
     <div className="card overflow-hidden grid md:grid-cols-2 items-center">
@@ -120,31 +111,14 @@ export function AppPreview() {
         <Link href="/products" className="btn btn-brand mt-6">اطلبها الآن</Link>
       </div>
       <div className="bg-slate-100 p-6 sm:p-10 grid place-items-center">
-        <div className="w-[250px] rounded-[2.2rem] bg-slate-900 p-2.5 shadow-2xl" role="img" aria-label="رسم توضيحي لشاشة الجوال وفيها بث العدستين">
-          <div className="rounded-[1.7rem] bg-slate-950 p-3 space-y-2.5">
-            <div className="flex items-center justify-between text-white px-1 pt-1"><span className="text-xs font-bold">كاميرا المزرعة</span><span className="flex items-center gap-1 text-[10px] text-emerald-400"><span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />متصلة · 4G</span></div>
-            <Feed label="العدسة الثابتة" time="14:32:08">
-              <rect width="320" height="180" fill="#8fc3e8" /><rect y="105" width="320" height="75" fill="#d9b77e" />
-              <circle cx="262" cy="34" r="15" fill="#fff3c4" />
-              <rect x="0" y="88" width="320" height="6" fill="#7a5a36" /><rect x="0" y="72" width="320" height="4" fill="#7a5a36" />
-              {[10, 60, 110, 210, 260, 305].map(x => <rect key={x} x={x} y="62" width="6" height="46" fill="#6b4c2b" />)}
-              <rect x="128" y="56" width="70" height="52" rx="2" fill="#4b5563" /><path d="M163 56v52" stroke="#1f2937" strokeWidth="3" />
-              <path d="M130 180 163 108 196 180z" fill="#c9a66b" />
-            </Feed>
-            <Feed label="العدسة المتحركة" time="14:32:08">
-              <rect width="320" height="180" fill="#9ccbed" /><rect y="112" width="320" height="68" fill="#cfae76" />
-              <rect x="28" y="62" width="120" height="58" fill="#e7e2d6" /><path d="M20 64 88 34 156 64z" fill="#9a5b3c" /><rect x="76" y="86" width="24" height="34" fill="#6b4c2b" />
-              <rect x="205" y="92" width="74" height="30" rx="8" fill="#f8fafc" /><path d="M218 92l10-16h30l10 16z" fill="#e2e8f0" /><circle cx="222" cy="124" r="9" fill="#1f2937" /><circle cx="262" cy="124" r="9" fill="#1f2937" />
-              <rect x="170" y="70" width="6" height="50" fill="#6b4c2b" /><circle cx="173" cy="60" r="20" fill="#4d8a4a" />
-            </Feed>
-            <div className="flex items-center justify-between px-2 pb-1 pt-0.5 text-white/80">
-              <span className="text-[10px]">تسجيل</span>
-              <span className="grid grid-cols-3 gap-0.5 text-[10px] leading-none text-center w-16"><i /><b className="rounded bg-white/15 py-1">▲</b><i /><b className="rounded bg-white/15 py-1">◀</b><b className="rounded bg-amber-400 text-slate-900 py-1">●</b><b className="rounded bg-white/15 py-1">▶</b><i /><b className="rounded bg-white/15 py-1">▼</b><i /></span>
-              <span className="text-[10px]">تكلّم</span>
-            </div>
+        <div className="w-[280px] rounded-[2.2rem] bg-slate-900 p-2.5 shadow-2xl" role="img" aria-label="شاشة التطبيق وفيها بث العدستين">
+          <div className="relative rounded-[1.7rem] overflow-hidden bg-white">
+            <img src="/app-screen.webp" alt="" loading="lazy" width="1178" height="1894" className="block w-full h-auto" />
+            <span className="absolute top-2 right-2 flex items-center gap-1 rounded bg-black/55 px-1.5 py-0.5 text-[9px] font-bold text-white"><span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" />العدسة الثابتة</span>
+            <span className="absolute top-[36%] right-2 flex items-center gap-1 rounded bg-black/55 px-1.5 py-0.5 text-[9px] font-bold text-white"><span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" />العدسة المتحركة</span>
           </div>
         </div>
-        <p className="mt-3 text-xs text-slate-400">رسم توضيحي لشاشة التطبيق</p>
+        <p className="mt-3 text-xs text-slate-400">لقطة حقيقية من داخل تطبيق الكاميرا</p>
       </div>
     </div>
   </section>;
