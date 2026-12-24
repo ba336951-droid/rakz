@@ -25,8 +25,8 @@ export function Settings({ tab, onSaved }) {
     {T('low_stock', 'تنبيه «باقي X فقط» عند مخزون أقل من', { type: 'number', ltr: true })}
   </div>{save}</Card>;
   if (tab === 'payment') return <div className="space-y-4">
-    <Card title="ميسر — مدى / فيزا / ماستركارد / Apple Pay / STC Pay"><p className="text-sm text-slate-500 mb-3 leading-7">افتح حسابًا في moyasar.com ووثّق نشاطك، ثم من لوحة ميسر: الإعدادات ← مفاتيح API، انسخ المفتاح السري (Live Secret Key) والصقه هنا. بعد الحفظ تظهر طريقة الدفع للعملاء تلقائيًا.</p>
-      <div className="grid sm:grid-cols-2 gap-4">{T('moyasar_sk', 'المفتاح السري Secret Key', { ltr: true, ph: 'sk_live_...' })}{T('moyasar_pk', 'المفتاح العام Publishable Key (اختياري)', { ltr: true, ph: 'pk_live_...' })}</div></Card>
+    <Card title="ميسر — مدى / فيزا / ماستركارد / Apple Pay"><p className="text-sm text-slate-500 mb-3 leading-7">من لوحة ميسر: الإعدادات ← مفاتيح API، انسخ <b>المفتاح العام Publishable Key</b> (زر النسخ جنبه) والصقه هنا واحفظ. ما تحتاج المفتاح السري ولا عناوين IP. بعد الحفظ تظهر طريقة الدفع للعملاء تلقائيًا.</p>
+      <div className="grid sm:grid-cols-2 gap-4">{T('moyasar_pk', 'المفتاح العام Publishable Key', { ltr: true, ph: 'pk_live_...' })}</div><MoyasarHook /></Card>
     <Card title="تمارا — قسّطها على 4 دفعات"><p className="text-sm text-slate-500 mb-3 leading-7">بعد قبول متجرك في tamara.co يرسلون لك API Token. الصقه هنا. فعّل «وضع التجربة» فقط إذا كان المفتاح من بيئة Sandbox.</p>
       <div className="grid sm:grid-cols-2 gap-4">{T('tamara_token', 'API Token', { ltr: true })}<div className="pt-7"><Toggle label="وضع التجربة (Sandbox)" checked={s.tamara_sandbox} onChange={set('tamara_sandbox')} /></div></div></Card>
     <Card title="تابي — قسّطها على 4 دفعات"><p className="text-sm text-slate-500 mb-3 leading-7">بعد قبول متجرك في tabby.ai يعطونك المفتاح السري (Secret Key) ورمز المتجر (Merchant Code). الصقهما هنا وتظهر تابي للعملاء تلقائيًا.</p>
@@ -77,4 +77,17 @@ export function Account() {
     <Save className="mt-4" onSave={async () => { await api('email', { method: 'POST', body: { email } }); }} label="حفظ البريد" /></Card>
   <Card title="تغيير كلمة المرور"><div className="grid sm:grid-cols-2 gap-4 max-w-xl"><Field label="الحالية"><input className="input" type="password" dir="ltr" value={f.current} onChange={e => setF({ ...f, current: e.target.value })} /></Field><Field label="الجديدة (10 أحرف على الأقل)"><input className="input" type="password" dir="ltr" value={f.next} onChange={e => setF({ ...f, next: e.target.value })} /></Field></div>
     <Save className="mt-4" onSave={async () => { await api('password', { method: 'POST', body: f }); setF({ current: '', next: '' }); }} label="تغيير كلمة المرور" /></Card></div>;
+}
+
+function MoyasarHook() {
+  const [d, , ] = useLoad('moyasar', [], 5000); const [url, setUrl] = useState('');
+  useEffect(() => { setUrl(location.origin + '/api/pay/moyasar/hook'); }, []);
+  const Row = ({ l, v }) => <div className="flex items-center gap-2"><span className="text-xs text-slate-500 w-28 shrink-0">{l}</span><code dir="ltr" className="flex-1 min-w-0 truncate rounded-lg bg-white border border-slate-200 px-3 py-2 text-xs">{v}</code><button type="button" className="btn btn-ghost !py-1.5 !px-3 text-xs" onClick={() => navigator.clipboard?.writeText(v)}>نسخ</button></div>;
+  const fresh = d?.code && Date.now() - d.at < 30 * 60000;
+  return <div className="mt-5 rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-3">
+    <div><b className="text-sm">تأكيد الدفع (Webhook) — لازم مرة وحدة</b><p className="text-xs text-slate-500 leading-6 mt-1">بدون هذي الخطوة يبقى الطلب «بانتظار الدفع» حتى لو دفع العميل. من لوحة ميسر: الإعدادات ← Webhooks ← Add Webhook، ثم انسخ القيم التالية:</p></div>
+    <Row l="Endpoint" v={url} />{d && <Row l="Secret Token" v={d.token} />}
+    <p className="text-xs text-slate-500 leading-6">HTTP Method: <b>POST</b> · Events: اختر <b>payment_paid</b>. بعد الحفظ، إذا ظهر الـ Webhook «Unverified» اضغط Verify Webhook واكتب الرمز اللي يظهر هنا:</p>
+    <div className={`rounded-xl px-4 py-3 text-center ${fresh ? 'bg-emerald-50 border border-emerald-200' : 'bg-white border border-dashed border-slate-300'}`}>{fresh ? <><div className="text-xs text-emerald-700">رمز التحقق من ميسر</div><div dir="ltr" className="text-2xl font-extrabold tracking-[0.3em] mt-1">{d.code}</div></> : <span className="text-xs text-slate-400">ننتظر رمز التحقق من ميسر... (يظهر هنا تلقائيًا)</span>}</div>
+  </div>;
 }

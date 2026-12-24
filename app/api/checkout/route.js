@@ -1,6 +1,6 @@
 import { getSettings, publicSettings } from '@/lib/db';
 import { priceCart, createOrder, normPhone } from '@/lib/store';
-import { moyasarInvoice, tamaraCheckout, tabbyCheckout } from '@/lib/pay';
+import { tamaraCheckout, tabbyCheckout } from '@/lib/pay';
 import { sql } from '@/lib/db';
 import { json, bad, body, str, baseUrl } from '@/lib/http';
 import { limited, ipOf, getCustomer } from '@/lib/auth';
@@ -30,7 +30,7 @@ export async function POST(req) {
   const base = baseUrl(req);
   const done = `/order/${order.no}?t=${order.token}`;
   try {
-    if (pay === 'moyasar') { const inv = await moyasarInvoice(order, base); await sql`update orders set pay_ref=${inv.id} where id=${order.id}`; return json({ redirect: inv.url }); }
+    if (pay === 'moyasar') return json({ redirect: `/pay/${order.no}?t=${order.token}` });
     if (pay === 'tamara') { const c = await tamaraCheckout(order, base); await sql`update orders set pay_ref=${c.order_id} where id=${order.id}`; return json({ redirect: c.checkout_url }); }
     if (pay === 'tabby') { const c = await tabbyCheckout({ ...order, email: order.email || me.email }, base); await sql`update orders set pay_ref=${c.id} where id=${order.id}`; return json({ redirect: c.url }); }
   } catch (e) {

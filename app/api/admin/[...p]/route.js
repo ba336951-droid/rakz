@@ -3,7 +3,7 @@ import { cookies } from 'next/headers';
 import { sql, ready, getSettings, saveSettings, DEFAULTS, SECRET_KEYS, slugify, num } from '@/lib/db';
 import { getAdmin, setAdminCookie, adminCount, hashPass, checkPass, limited, ipOf } from '@/lib/auth';
 import { restock, STATUS } from '@/lib/store';
-import { tamaraCapture } from '@/lib/pay';
+import { tamaraCapture, moyasarHookToken } from '@/lib/pay';
 import { json, bad, body, str } from '@/lib/http';
 import { mailReady, sendCode, checkCode, maskMail } from '@/lib/mail';
 const okMail = e => /^\S+@\S+\.\S+$/.test(e);
@@ -99,6 +99,7 @@ async function handle(req, ctx) {
   if (!admin) return bad('غير مصرح', 401);
   const q = new URL(req.url).searchParams;
 
+  if (route === 'GET moyasar') { const [c] = await sql`select value from settings where key='_moyasar_code'`; return json({ token: await moyasarHookToken(), code: c?.value?.code || '', at: c?.value?.at || 0 }); }
   if (route === 'GET me') { const [adm] = await sql`select email from admins where id=${admin.id}`; return json({ email: adm?.email || '', mail: mailReady() }); }
   if (route === 'POST email') {
     const d = await body(req), em = str(d.email, 120).toLowerCase();

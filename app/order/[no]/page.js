@@ -4,12 +4,13 @@ import { sql, num, getSettings, publicSettings } from '@/lib/db';
 import { STATUS, PAY } from '@/lib/store';
 import { money } from '@/lib/fmt';
 import OrderDone from '@/components/OrderDone';
+import { PayWatch } from '@/components/MoyasarPay';
 import { Check, Whats } from '@/components/icons';
 
 export const metadata = { title: 'تفاصيل الطلب', robots: { index: false } };
 const STEPS = ['new', 'processing', 'shipped', 'delivered'];
 export default async function OrderPage({ params, searchParams }) {
-  const { no } = await params; const { t } = await searchParams;
+  const { no } = await params; const { t, pay } = await searchParams;
   const [o] = await sql`select * from orders where no=${no} and token=${t || ''}`;
   if (!o) notFound();
   const s = publicSettings(await getSettings());
@@ -19,7 +20,10 @@ export default async function OrderPage({ params, searchParams }) {
   return <div className="container-x py-8 sm:py-12 max-w-3xl">
     <OrderDone no={o.no} total={num(o.total)} ids={o.items.map(l => l.id)} counted={!waiting && !dead} />
     <div className="card p-6 sm:p-8 text-center">
-      {waiting ? <><h1 className="text-2xl font-extrabold">لم يكتمل الدفع بعد</h1><p className="mt-2 text-slate-600">لم نستلم تأكيد الدفع لهذا الطلب. إن كنت دفعت فسيتحدث الطلب خلال لحظات، أو أعد الطلب من السلة.</p><Link href="/checkout" className="btn btn-brand mt-5">العودة لإتمام الطلب</Link></>
+      {waiting && o.pay_method === 'moyasar' ? (pay === 'pending'
+        ? <><PayWatch /><div className="mx-auto w-12 h-12 rounded-full border-4 border-slate-200 border-t-emerald-500 animate-spin" /><h1 className="mt-4 text-2xl font-extrabold">جارٍ تأكيد الدفع...</h1><p className="mt-2 text-slate-600">ننتظر تأكيد البنك، وتتحدّث الصفحة تلقائيًا خلال لحظات. لا تدفع مرة ثانية.</p></>
+        : <><h1 className="text-2xl font-extrabold">{pay === 'failed' ? 'ما تمت عملية الدفع' : 'لم يكتمل الدفع بعد'}</h1><p className="mt-2 text-slate-600">{pay === 'failed' ? 'رفض البنك العملية أو تم إلغاؤها، وما انخصم منك شي. جرّب مرة ثانية أو ببطاقة أخرى.' : 'طلبك محفوظ وينتظر الدفع.'}</p><Link href={`/pay/${o.no}?t=${o.token}`} className="btn btn-brand mt-5">ادفع الآن</Link></>)
+        : waiting ? <><h1 className="text-2xl font-extrabold">لم يكتمل الدفع بعد</h1><p className="mt-2 text-slate-600">لم نستلم تأكيد الدفع لهذا الطلب. إن كنت دفعت فسيتحدث الطلب خلال لحظات، أو أعد الطلب من السلة.</p><Link href="/checkout" className="btn btn-brand mt-5">العودة لإتمام الطلب</Link></>
         : dead ? <><h1 className="text-2xl font-extrabold">الطلب {STATUS[o.status]}</h1><p className="mt-2 text-slate-600">تواصل معنا إن كان لديك أي استفسار.</p></>
         : <><div className="mx-auto w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 grid place-items-center"><Check className="w-9 h-9" /></div>
           <h1 className="mt-4 text-2xl sm:text-3xl font-extrabold">شكرًا لك {o.name.split(' ')[0]}، تم استلام طلبك</h1>
