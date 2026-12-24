@@ -78,24 +78,24 @@ export function Benefits() {
 }
 
 function Card({ r }) {
-  return <figure className="card p-5 w-[300px] sm:w-[360px] shrink-0 flex flex-col" dir="rtl">
-    <div className="flex items-center justify-between"><div className="flex text-amber-400">{[1, 2, 3, 4, 5].map(n => <Star key={n} />)}</div></div>
-    <blockquote className="mt-3 text-slate-700 leading-7 line-clamp-4 flex-1">{r.t}</blockquote>
-    <figcaption className="mt-3 text-sm font-bold">{r.n}{r.cam && <span className="font-normal text-slate-400"> — اشترى كاميرا</span>}</figcaption>
+  return <figure className="card p-3.5 w-[220px] sm:w-[250px] shrink-0 flex flex-col" dir="rtl">
+    <div className="flex items-center justify-between"><div className="flex text-amber-400">{[1, 2, 3, 4, 5].map(n => <Star key={n} className="w-3.5 h-3.5" />)}</div></div>
+    <blockquote className="mt-2 text-[13px] text-slate-700 leading-6 line-clamp-3 flex-1">{r.t}</blockquote>
+    <figcaption className="mt-2 text-xs font-bold">{r.n}{r.cam && <span className="font-normal text-slate-400"> — اشترى كاميرا</span>}</figcaption>
   </figure>;
 }
 
 export function Testimonials() {
-  const rows = [0, 1, 2].map(k => TESTIMONIALS.filter((_, i) => i % 3 === k));
+  const rows = [0, 1].map(k => TESTIMONIALS.filter((_, i) => i % 2 === k));
   return <section id="reviews" className="py-8 sm:py-12 scroll-mt-24">
     <div className="container-x flex flex-wrap items-end justify-between gap-3 mb-6">
       <div><div className="flex items-center gap-2"><div className="flex text-amber-400">{[1, 2, 3, 4, 5].map(n => <Star key={n} className="w-5 h-5" />)}</div><span className="font-bold">5 من 5</span></div>
         <h2 className="text-2xl sm:text-3xl font-extrabold mt-2">وش قالوا عملاؤنا</h2><p className="text-slate-500 text-sm mt-1">{TESTIMONIALS.length} تقييم — كلامهم كما كتبوه بعد الشراء</p></div>
       <div className="flex items-center gap-2 text-sm font-semibold"><Shield className="w-5 h-5 text-emerald-600" />تقييمات بعد شراء فعلي</div>
     </div>
-    <div className="space-y-4 marquee-wrap" dir="ltr">{rows.map((row, k) => <div key={k} className="marquee">
-      <div className="marquee-track" style={{ animationDuration: `${row.length * (8 + k)}s` }}>
-        {[0, 1].map(c => <div key={c} className="flex gap-4 pr-4" aria-hidden={c === 1}>{row.map((r, i) => <Card key={i} r={r} />)}</div>)}
+    <div className="space-y-3 marquee-wrap" dir="ltr">{rows.map((row, k) => <div key={k} className="marquee">
+      <div className="marquee-track" style={{ animationDuration: `${row.length * (6 + k)}s` }}>
+        {[0, 1].map(c => <div key={c} className="flex gap-3 pr-3" aria-hidden={c === 1}>{row.map((r, i) => <Card key={i} r={r} />)}</div>)}
       </div></div>)}</div>
   </section>;
 }
