@@ -4,6 +4,7 @@ import { listProducts, listCategories } from '@/lib/store';
 import { Grid, Section, Trust } from '@/components/Bits';
 import { Star } from '@/components/icons';
 import Hero from '@/components/Hero';
+import { Benefits, Proof, Testimonials } from '@/components/Marketing';
 
 export default async function Home() {
   const s = publicSettings(await getSettings());
@@ -15,10 +16,11 @@ export default async function Home() {
   ]);
   const freeMin = Number(s.free_shipping_min) || 0;
   const slides = banners.length ? banners : [
-    { theme: 'dark', art: 'lens', kicker: 'أهلًا بك في ' + s.name, title: s.tagline, subtitle: 'تشكيلة مختارة بعناية، بضمان وجودة تثق بها.', cta_text: 'تسوّق الآن', cta_link: '/products' },
+    { theme: 'studio', art: 'camera', kicker: 'بدون كهرباء · بدون واي فاي', title: 'راقب مكانك من جوالك وأنت في بيتك', subtitle: 'كاميرا على الطاقة الشمسية بشريحة 4G — تركّبها في المزرعة أو الاستراحة وتشتغل من نفسها.', cta_text: 'اطلبها الآن', cta_link: '/products' },
+    { theme: 'dark', kicker: '★★★★★ تقييم العملاء', title: '«مر عليها مطر وعجاج فوق السنة ولا تأثرت»', subtitle: 'أبو سعد — عميل اشترى الكاميرا. اقرأ بقية التقييمات من سلة وحراج.', cta_text: 'اقرأ التقييمات', cta_link: '/#reviews' },
     { theme: 'accent', kicker: 'توصيل لكل مدن المملكة', title: freeMin ? `شحن مجاني للطلبات فوق ${freeMin} ر.س` : 'توصيل سريع إلى باب بيتك', subtitle: `يصلك طلبك خلال ${s.delivery_days} أيام عمل${s.pay.cod ? '، وادفع عند الاستلام إن أحببت' : ''}.`, cta_text: 'اطلب الآن', cta_link: '/products' },
     ...(s.pay.tamara ? [{ theme: 'light', kicker: 'اشترِ الآن وادفع لاحقًا', title: 'قسّطها على 4 دفعات مع تمارا', subtitle: 'بدون فوائد وبدون رسوم — اختر تمارا عند الدفع.', cta_text: 'تسوّق بالتقسيط', cta_link: '/products' }] : []),
-    { theme: 'dark', kicker: 'تابع طلبك لحظة بلحظة', title: 'من الطلب إلى باب بيتك', subtitle: 'تتبّع شحنتك برقم الطلب ورقم الجوال في أي وقت.', cta_text: 'تتبّع طلبك', cta_link: '/track' },
+    { theme: 'brand', kicker: 'ما نتركك بعد الشراء', title: 'نشرح لك التركيب ونرد على استفساراتك', subtitle: 'سجّل دخولك وتابع طلبك من حسابك لحظة بلحظة.', cta_text: 'تتبّع طلبك', cta_link: '/track' },
   ];
   const empty = !fresh.length;
   const ld = { '@context': 'https://schema.org', '@type': 'Store', name: s.name, description: s.description || s.tagline, telephone: s.phone || undefined, email: s.email || undefined, image: s.logo || undefined };
@@ -26,6 +28,8 @@ export default async function Home() {
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }} />
     <Hero slides={slides} />
     <div className="mt-5 sm:mt-7"><Trust s={s} /></div>
+    <Benefits />
+    <Proof />
     {cats.length > 0 && <Section title="تسوّق حسب القسم">
       <div className="flex sm:grid sm:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-4 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0">{cats.map(c => <Link key={c.id} href={`/products?cat=${c.slug}`} className="group shrink-0 w-28 sm:w-auto text-center">
         <div className="aspect-square rounded-3xl bg-brand-soft overflow-hidden grid place-items-center text-3xl font-extrabold text-brand group-hover:shadow-lg transition">{c.image ? <img src={c.image} alt={c.name} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition duration-500" /> : [...c.name][0]}</div>
@@ -36,8 +40,9 @@ export default async function Home() {
     {featured.length > 0 && <Section title="اختيارنا لك" sub="منتجات مميزة ننصحك بها" href="/products"><Grid products={featured} lowStock={s.low_stock} /></Section>}
     {best.length > 0 && best.some(p => p.sold > 0) && <Section title="الأكثر مبيعًا" sub="ما يحبه عملاؤنا" href="/products?sort=best"><Grid products={best.filter(p => p.sold > 0)} lowStock={s.low_stock} /></Section>}
     {fresh.length > 0 && <Section title="وصل حديثًا" href="/products?sort=new"><Grid products={fresh} lowStock={s.low_stock} /></Section>}
-    {empty && <section className="container-x py-16 text-center"><div className="card max-w-xl mx-auto p-10"><div className="text-2xl font-extrabold">نجهّز لك تشكيلتنا</div><p className="mt-3 text-slate-500 leading-8">منتجاتنا في الطريق إليك. تابعنا لتكون أول من يعرف عند الإطلاق.</p></div></section>}
-    {reviews.length > 0 && <Section title="ماذا قال عملاؤنا" sub="تقييمات حقيقية من مشترين">
+    {empty && <section className="container-x py-8 text-center"><div className="card max-w-xl mx-auto p-10"><div className="text-2xl font-extrabold">نجهّز لك تشكيلتنا</div><p className="mt-3 text-slate-500 leading-8">منتجاتنا في الطريق إليك. تابعنا لتكون أول من يعرف عند الإطلاق.</p></div></section>}
+    <Testimonials />
+    {reviews.length > 0 && <Section title="تقييمات المنتجات" sub="تقييمات حقيقية من مشترين">
       <div className="grid md:grid-cols-3 gap-4">{reviews.map((r, i) => <figure key={i} className="card p-5"><div className="flex">{[1, 2, 3, 4, 5].map(n => <Star key={n} on={n <= r.rating} />)}</div><blockquote className="mt-3 text-slate-700 leading-7 line-clamp-4">{r.body}</blockquote><figcaption className="mt-3 text-sm"><b>{r.name}</b> <span className="text-slate-400">— <Link href={`/p/${r.slug}`} className="hover:text-brand">{r.product}</Link></span></figcaption></figure>)}</div>
     </Section>}
   </>;

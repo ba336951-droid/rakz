@@ -7,7 +7,7 @@ import { Search, Menu, X, Pin, User } from './icons';
 
 export function Logo({ s, className = '' }) {
   return <Link href="/" className={`flex items-center gap-2 font-extrabold text-xl tracking-tight ${className}`} aria-label={s.name}>
-    {s.logo ? <img src={s.logo} alt={s.name} className="h-10 w-auto max-w-40 object-contain" /> : <><span className="w-9 h-9 rounded-xl bg-brand text-white grid place-items-center text-lg">{[...s.name][0]}</span><span>{s.name}</span></>}
+    {s.logo ? <img src={s.logo} alt={s.name} className="h-11 sm:h-12 w-auto max-w-44 object-contain" /> : <><span className="w-9 h-9 rounded-xl bg-brand text-white grid place-items-center text-lg">{[...s.name][0]}</span><span>{s.name}</span></>}
   </Link>;
 }
 export function Header({ categories }) {
