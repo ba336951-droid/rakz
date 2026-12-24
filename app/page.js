@@ -28,6 +28,7 @@ export default async function Home() {
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }} />
     <Hero slides={slides} />
     <div className="mt-5 sm:mt-7"><Trust s={s} /></div>
+    {featured.length > 0 && <Section title="اختيارنا لك" sub="منتجات مميزة ننصحك بها" href="/products"><Grid products={featured} lowStock={s.low_stock} /></Section>}
     <Testimonials />
     <Benefits />
     {cats.length > 0 && <Section title="تسوّق حسب القسم">
@@ -37,9 +38,8 @@ export default async function Home() {
       </Link>)}</div>
     </Section>}
     {sale.length > 0 && <div className="bg-gradient-to-b from-rose-50 to-transparent mt-4"><Section title="عروض لفترة محدودة" sub="خصومات حقيقية على منتجات مختارة — الكمية محدودة" href="/products?sale=1"><Grid products={sale} lowStock={s.low_stock} /></Section></div>}
-    {featured.length > 0 && <Section title="اختيارنا لك" sub="منتجات مميزة ننصحك بها" href="/products"><Grid products={featured} lowStock={s.low_stock} /></Section>}
     {best.length > 0 && best.some(p => p.sold > 0) && <Section title="الأكثر مبيعًا" sub="ما يحبه عملاؤنا" href="/products?sort=best"><Grid products={best.filter(p => p.sold > 0)} lowStock={s.low_stock} /></Section>}
-    {fresh.length > 0 && <Section title="وصل حديثًا" href="/products?sort=new"><Grid products={fresh} lowStock={s.low_stock} /></Section>}
+    {fresh.some(p => !featured.find(f => f.id === p.id)) && <Section title="وصل حديثًا" href="/products?sort=new"><Grid products={fresh} lowStock={s.low_stock} /></Section>}
     {empty && <section className="container-x py-8 text-center"><div className="card max-w-xl mx-auto p-10"><div className="text-2xl font-extrabold">نجهّز لك تشكيلتنا</div><p className="mt-3 text-slate-500 leading-8">منتجاتنا في الطريق إليك. تابعنا لتكون أول من يعرف عند الإطلاق.</p></div></section>}
     {reviews.length > 0 && <Section title="تقييمات المنتجات" sub="تقييمات حقيقية من مشترين">
       <div className="grid md:grid-cols-3 gap-4">{reviews.map((r, i) => <figure key={i} className="card p-5"><div className="flex">{[1, 2, 3, 4, 5].map(n => <Star key={n} on={n <= r.rating} />)}</div><blockquote className="mt-3 text-slate-700 leading-7 line-clamp-4">{r.body}</blockquote><figcaption className="mt-3 text-sm"><b>{r.name}</b> <span className="text-slate-400">— <Link href={`/p/${r.slug}`} className="hover:text-brand">{r.product}</Link></span></figcaption></figure>)}</div>
