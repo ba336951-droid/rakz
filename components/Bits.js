@@ -47,7 +47,7 @@ export function Trust({ s }) {
     [Truck, 'توصيل سريع', `خلال ${s.delivery_days} أيام عمل`],
     [Shield, 'دفع آمن 100%', 'مدى · فيزا · Apple Pay'],
     s.pay.tamara ? [Card, 'قسّطها مع تمارا', '4 دفعات بدون فوائد'] : [Card, 'طرق دفع متعددة', s.pay.cod ? 'والدفع عند الاستلام' : 'ادفع بالطريقة التي تناسبك'],
-    [Refresh, 'استبدال واسترجاع', 'تسوّق وأنت مطمئن'],
+    [Refresh, 'استبدال واسترجاع', 'خلال 7 أيام من الاستلام'],
   ];
   return <div className="container-x"><div className="grid grid-cols-2 lg:grid-cols-4 gap-3">{items.map(([Ic, t, d], i) => <div key={i} className="card flex items-center gap-3 p-3.5 sm:p-4"><span className="w-11 h-11 shrink-0 rounded-xl bg-brand-soft text-brand grid place-items-center"><Ic className="w-5 h-5" /></span><div className="min-w-0"><div className="font-bold text-sm">{t}</div><div className="text-xs text-slate-500 truncate">{d}</div></div></div>)}</div></div>;
 }

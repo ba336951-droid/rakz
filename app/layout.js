@@ -4,7 +4,7 @@ import { headers } from 'next/headers';
 import { getSettings, publicSettings, hasDb } from '@/lib/db';
 import { listCategories } from '@/lib/store';
 import Assistant from '@/components/Assistant';
-import { ShopProvider, CartDrawer, WhatsFab, LeadPopup } from '@/components/Shop';
+import { ShopProvider, CartDrawer, WhatsFab, LeadPopup, ArValid } from '@/components/Shop';
 import { Header, HideOnAdmin } from '@/components/Chrome';
 import { Footer } from '@/components/Bits';
 import Pixels from '@/components/Pixels';
@@ -22,7 +22,7 @@ export async function generateMetadata() {
   const h = await headers(); const host = h.get('x-forwarded-host') || h.get('host');
   const { s } = d;
   return { metadataBase: new URL(`https://${host}`), title: { default: `${s.name} — ${s.tagline}`, template: `%s | ${s.name}` }, description: s.description || s.tagline,
-    openGraph: { siteName: s.name, locale: 'ar_SA', type: 'website', images: s.logo ? [s.logo] : [] }, twitter: { card: 'summary_large_image' },
+    openGraph: { siteName: s.name, locale: 'ar_SA', type: 'website', images: s.logo === '/logo.png' ? ['/camera.webp'] : s.logo ? [s.logo] : [] }, twitter: { card: 'summary_large_image' },
     verification: s.gsc ? { google: s.gsc } : undefined, icons: s.logo ? { icon: s.logo } : undefined };
 }
 export const viewport = { width: 'device-width', initialScale: 1, themeColor: '#ffffff' };
@@ -37,7 +37,7 @@ export default async function RootLayout({ children }) {
         <Header categories={categories} />
         <main className="flex-1">{children}</main>
         <HideOnAdmin><Footer s={s} categories={categories} /></HideOnAdmin>
-        <CartDrawer /><WhatsFab /><Assistant /><LeadPopup />
+        <CartDrawer /><WhatsFab /><Assistant /><LeadPopup /><ArValid />
       </ShopProvider>
       <Pixels s={s} />
     </body>

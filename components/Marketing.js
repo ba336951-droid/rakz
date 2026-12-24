@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Star, Shield, Check } from './icons';
+import AllReviews from './AllReviews';
 
 // Real customer reviews, wording kept; names shortened for privacy.
 export const TESTIMONIALS = [
@@ -90,25 +91,26 @@ export function Testimonials() {
   return <section id="reviews" className="py-8 sm:py-12 scroll-mt-24">
     <div className="container-x flex flex-wrap items-end justify-between gap-3 mb-6">
       <div><div className="flex items-center gap-2"><div className="flex text-amber-400">{[1, 2, 3, 4, 5].map(n => <Star key={n} className="w-5 h-5" />)}</div><span className="font-bold">5 من 5</span></div>
-        <h2 className="text-2xl sm:text-3xl font-extrabold mt-2">وش قالوا عملاؤنا</h2><p className="text-slate-500 text-sm mt-1">{TESTIMONIALS.length} تقييم — كلامهم كما كتبوه بعد الشراء</p></div>
-      <div className="flex items-center gap-2 text-sm font-semibold"><Shield className="w-5 h-5 text-emerald-600" />تقييمات بعد شراء فعلي</div>
+        <h2 className="text-2xl sm:text-3xl font-extrabold mt-2">وش قالوا عملاؤنا</h2><p className="text-slate-500 text-sm mt-1">{TESTIMONIALS.filter(r => r.cam).length} تقييمات عن الكاميرا و{TESTIMONIALS.filter(r => !r.cam).length} رأي عن التعامل مع المتجر — كلامهم كما كتبوه</p></div>
+      <div className="flex items-center gap-2 text-sm font-semibold"><Shield className="w-5 h-5 text-emerald-600" />كلام عملائنا كما كتبوه</div>
     </div>
     <div className="space-y-3 marquee-wrap" dir="ltr">{rows.map((row, k) => <div key={k} className="marquee">
       <div className="marquee-track" style={{ animationDuration: `${row.length * (6 + k)}s` }}>
         {[0, 1].map(c => <div key={c} className="flex gap-3 pr-3" aria-hidden={c === 1}>{row.map((r, i) => <Card key={i} r={r} />)}</div>)}
       </div></div>)}</div>
+    <AllReviews cam={TESTIMONIALS.filter(r => r.cam)} other={TESTIMONIALS.filter(r => !r.cam)} />
   </section>;
 }
 
-export function AppPreview() {
+export function AppPreview({ href = '/products' }) {
   return <section className="container-x py-8 sm:py-12">
     <div className="card overflow-hidden grid md:grid-cols-2 items-center">
       <div className="p-6 sm:p-10">
-        <span className="inline-block rounded-full bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1">كاميرتين في جهاز واحد</span>
+        <span className="inline-block rounded-full bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1">عدستين في كاميرا واحدة</span>
         <h2 className="mt-3 text-2xl sm:text-3xl font-extrabold leading-snug">تشوف الصورتين مع بعض من جوالك</h2>
         <p className="mt-3 text-slate-600 leading-8">العدسة الثابتة تراقب المدخل طول الوقت، والعدسة المتحركة تلفّها من التطبيق وين ما تبي — والاثنتين قدامك في نفس الشاشة.</p>
         <ul className="mt-4 space-y-2.5 text-[15px]">{['بث مباشر من العدستين في نفس الوقت', 'تحرّك العدسة الثانية من جوالك يمين ويسار وفوق وتحت', 'ترجع للتسجيل وتشوف وش صار وأنت غايب'].map(t => <li key={t} className="flex gap-2.5"><Check className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />{t}</li>)}</ul>
-        <Link href="/products" className="btn btn-brand mt-6">اطلبها الآن</Link>
+        <Link href={href} className="btn btn-brand mt-6">اطلبها الآن</Link>
       </div>
       <div className="bg-slate-100 p-6 sm:p-10 grid place-items-center">
         <div className="w-[280px] rounded-[2.2rem] bg-slate-900 p-2.5 shadow-2xl" role="img" aria-label="شاشة التطبيق وفيها بث العدستين">
@@ -118,7 +120,7 @@ export function AppPreview() {
             <span className="absolute top-[36%] right-2 flex items-center gap-1 rounded bg-black/55 px-1.5 py-0.5 text-[9px] font-bold text-white"><span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" />العدسة المتحركة</span>
           </div>
         </div>
-        <p className="mt-3 text-xs text-slate-400">لقطة حقيقية من داخل تطبيق الكاميرا</p>
+        <p className="mt-3 text-xs text-slate-400">لقطة من داخل تطبيق الكاميرا — خففنا وضوحها حفاظًا على خصوصية المكان</p>
       </div>
     </div>
   </section>;

@@ -1,15 +1,17 @@
 'use client';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { money } from '@/components/Shop';
+import { money, useShop } from '@/components/Shop';
 
 export default function Account() {
   const [me, setMe] = useState(undefined); const [orders, setOrders] = useState([]);
   const [mode, setMode] = useState('login');
   const [f, setF] = useState({ name: '', phone: '', password: '' });
-  const [err, setErr] = useState(''); const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState(''); const [busy, setBusy] = useState(false); const [showPw, setShowPw] = useState(false); const [fromBuy, setFromBuy] = useState(false);
+  const { settings } = useShop();
+  const wa = settings.whatsapp && `https://wa.me/${String(settings.whatsapp).replace(/\D/g, '').replace(/^0/, '966')}?text=${encodeURIComponent('السلام عليكم، نسيت كلمة المرور لحسابي')}`;
   const load = () => fetch('/api/account').then(r => r.json()).then(j => { setMe(j.customer); setOrders(j.orders || []); }).catch(() => setMe(null));
-  useEffect(() => { load(); }, []);
+  useEffect(() => { load(); if (new URLSearchParams(location.search).get('next')) { setFromBuy(true); setMode('register'); } }, []);
   const next = () => { const n = new URLSearchParams(location.search).get('next'); return n && n.startsWith('/') && !n.startsWith('//') ? n : null; };
   const submit = async e => {
     e.preventDefault(); if (busy) return; setErr(''); setBusy(true);
@@ -27,6 +29,7 @@ export default function Account() {
   if (me === undefined) return <div className="container-x py-24 text-center text-slate-400">جارٍ التحميل...</div>;
   if (!me) return <div className="container-x py-10 sm:py-16 max-w-md"><title>حسابي</title>
     <div className="card p-6 sm:p-7">
+      {fromBuy && <p className="mb-4 rounded-xl bg-amber-50 text-amber-900 text-sm font-semibold px-4 py-3 text-center">باقي خطوة لإكمال طلبك: أنشئ حسابك أو سجّل دخولك، وسلتك محفوظة.</p>}
       <h1 className="text-2xl font-extrabold text-center">{mode === 'login' ? 'تسجيل الدخول' : 'إنشاء حساب'}</h1>
       <p className="text-slate-500 text-center mt-2 text-sm">{mode === 'login' ? 'ادخل برقم جوالك وكلمة المرور' : 'حساب واحد لطلباتك وتتبّعها'}</p>
       <div className="mt-5 grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1 text-sm font-semibold">
@@ -36,8 +39,10 @@ export default function Account() {
       <form onSubmit={submit} className="mt-5 space-y-4">
         {mode === 'register' && <label className="block"><span className="text-sm font-semibold mb-1.5 block">الاسم الكامل</span><input className="input" required minLength={3} maxLength={80} autoComplete="name" value={f.name} onChange={set('name')} /></label>}
         <label className="block"><span className="text-sm font-semibold mb-1.5 block">رقم الجوال</span><input className="input" required inputMode="tel" dir="ltr" style={{ textAlign: 'right' }} placeholder="05XXXXXXXX" autoComplete="tel" value={f.phone} onChange={set('phone')} /></label>
-        <label className="block"><span className="text-sm font-semibold mb-1.5 block">كلمة المرور</span><input className="input" required type="password" dir="ltr" style={{ textAlign: 'right' }} minLength={mode === 'register' ? 8 : 1} maxLength={100} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} value={f.password} onChange={set('password')} />{mode === 'register' && <span className="text-xs text-slate-400 mt-1 block">8 أحرف على الأقل</span>}</label>
+        <label className="block"><span className="text-sm font-semibold mb-1.5 block">كلمة المرور</span><span className="relative block"><input className="input" required type={showPw ? 'text' : 'password'} dir="ltr" style={{ textAlign: 'right' }} minLength={mode === 'register' ? 8 : 1} maxLength={100} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} value={f.password} onChange={set('password')} /><button type="button" onClick={() => setShowPw(!showPw)} className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-500">{showPw ? 'إخفاء' : 'إظهار'}</button></span>{mode === 'register' && <span className="text-xs text-slate-400 mt-1 block">8 أحرف على الأقل</span>}</label>
         <button disabled={busy} className="btn btn-brand w-full !py-3.5">{busy ? 'لحظة...' : mode === 'login' ? 'دخول' : 'إنشاء الحساب'}</button>
+        {mode === 'register' ? <p className="text-xs text-slate-500 text-center">بإنشاء الحساب توافق على <Link href="/page/terms" className="underline">الشروط والأحكام</Link> و<Link href="/page/privacy" className="underline">سياسة الخصوصية</Link>.</p>
+          : wa && <p className="text-sm text-center text-slate-500">نسيت كلمة المرور؟ <a href={wa} target="_blank" rel="noopener" className="underline font-semibold text-slate-700">راسلنا على واتساب</a> ونرجّعها لك.</p>}
       </form>
     </div>
   </div>;

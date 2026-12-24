@@ -14,21 +14,22 @@ export default async function Home() {
     listProducts({ sort: 'best', limit: 8 }), listProducts({ sort: 'new', limit: 8 }),
     sql`select r.name, r.rating, r.body, p.name product, p.slug from reviews r join products p on p.id=r.product_id where r.approved and r.rating>=4 and length(r.body)>10 order by r.created_at desc limit 6`,
   ]);
-  const freeMin = Number(s.free_shipping_min) || 0;
+  const buy = fresh.length === 1 ? `/p/${fresh[0].slug}` : '/products';
   const slides = banners.length ? banners : [
-    { theme: 'studio', art: 'camera', kicker: 'بدون كهرباء · بدون واي فاي', title: 'راقب مكانك من جوالك وأنت في بيتك', subtitle: 'كاميرا على الطاقة الشمسية بشريحة 4G — تركّبها في المزرعة أو الاستراحة وتشتغل من نفسها.', cta_text: 'اطلبها الآن', cta_link: '/products' },
-    { theme: 'dark', kicker: '★★★★★ تقييم العملاء', title: '«مر عليها مطر وعجاج فوق السنة ولا تأثرت»', subtitle: 'أبو سعد — عميل اشترى الكاميرا. اقرأ بقية تقييمات عملائنا.', cta_text: 'اقرأ التقييمات', cta_link: '/#reviews' },
-    { theme: 'studio', art: 'camera', kicker: 'وش تحصل عليه مع الكاميرا', title: 'كاميرتين، لوح شمسي، وراحة بال', points: ['تشتغل بدون كهرباء ولا تمديدات', 'ما تحتاج واي فاي — شريحة 4G', 'تشوف مكانك من جوالك وين ما كنت', 'عدستان: ثابتة ومتحركة', 'تتحمّل المطر والعجاج', 'نشرح لك التركيب ونبقى معك'], cta_text: 'اطلبها الآن', cta_link: '/products' },
+    { theme: 'studio', art: 'camera', kicker: 'بدون كهرباء · بدون واي فاي', title: 'راقب مكانك من جوالك وأنت في بيتك', subtitle: 'كاميرا على الطاقة الشمسية بشريحة 4G — تركّبها في المزرعة أو الاستراحة وتشتغل من نفسها.', cta_text: 'اطلبها الآن', cta_link: buy },
+    { theme: 'studio', art: 'camera', kicker: '★★★★★ تقييم العملاء', title: '«مر عليها مطر وعجاج فوق السنة ولا تأثرت»', subtitle: 'أبو سعد — عميل اشترى الكاميرا. اقرأ بقية تقييمات عملائنا.', cta_text: 'اقرأ التقييمات', cta_link: '/#reviews' },
+    { theme: 'studio', art: 'camera', kicker: 'وش تحصل عليه مع الكاميرا', title: 'عدستين، لوح شمسي، وراحة بال', points: ['تشتغل بدون كهرباء ولا تمديدات', 'ما تحتاج واي فاي — شريحة 4G', 'تشوف مكانك من جوالك وين ما كنت', 'عدستان: ثابتة ومتحركة', 'تتحمّل المطر والعجاج', 'نشرح لك التركيب ونبقى معك'], cta_text: 'اطلبها الآن', cta_link: buy },
     ...(s.pay.tamara ? [{ theme: 'light', kicker: 'اشترِ الآن وادفع لاحقًا', title: 'قسّطها على 4 دفعات مع تمارا', subtitle: 'بدون فوائد وبدون رسوم — اختر تمارا عند الدفع.', cta_text: 'تسوّق بالتقسيط', cta_link: '/products' }] : []),
   ];
   const empty = !fresh.length;
   const ld = { '@context': 'https://schema.org', '@type': 'Store', name: s.name, description: s.description || s.tagline, telephone: s.phone || undefined, email: s.email || undefined, image: s.logo || undefined };
   return <>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }} />
+    <h1 className="sr-only">{s.name} — كاميرا مراقبة بالطاقة الشمسية وشريحة 4G</h1>
     <Hero slides={slides} />
     <div className="mt-5 sm:mt-7"><Trust s={s} /></div>
     {featured.length > 0 && <Section title="اختيارنا لك" sub="منتجات مميزة ننصحك بها" href="/products"><Grid products={featured} lowStock={s.low_stock} /></Section>}
-    <AppPreview />
+    <AppPreview href={buy} />
     <Testimonials />
     <Benefits />
     {cats.length > 0 && <Section title="تسوّق حسب القسم">
@@ -37,7 +38,7 @@ export default async function Home() {
         <div className="mt-2.5 font-semibold text-sm">{c.name}</div><div className="text-xs text-slate-400">{c.count} منتج</div>
       </Link>)}</div>
     </Section>}
-    {sale.length > 0 && <div className="bg-gradient-to-b from-rose-50 to-transparent mt-4"><Section title="عروض لفترة محدودة" sub="خصومات حقيقية على منتجات مختارة — الكمية محدودة" href="/products?sale=1"><Grid products={sale} lowStock={s.low_stock} /></Section></div>}
+    {sale.some(p => !featured.find(f => f.id === p.id)) && <div className="bg-gradient-to-b from-rose-50 to-transparent mt-4"><Section title="العروض" sub="خصومات على منتجات مختارة" href="/products?sale=1"><Grid products={sale} lowStock={s.low_stock} /></Section></div>}
     {best.length > 0 && best.some(p => p.sold > 0) && <Section title="الأكثر مبيعًا" sub="ما يحبه عملاؤنا" href="/products?sort=best"><Grid products={best.filter(p => p.sold > 0)} lowStock={s.low_stock} /></Section>}
     {fresh.some(p => !featured.find(f => f.id === p.id)) && <Section title="وصل حديثًا" href="/products?sort=new"><Grid products={fresh} lowStock={s.low_stock} /></Section>}
     {empty && <section className="container-x py-8 text-center"><div className="card max-w-xl mx-auto p-10"><div className="text-2xl font-extrabold">نجهّز لك تشكيلتنا</div><p className="mt-3 text-slate-500 leading-8">منتجاتنا في الطريق إليك. تابعنا لتكون أول من يعرف عند الإطلاق.</p></div></section>}
