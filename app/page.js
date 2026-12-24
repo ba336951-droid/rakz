@@ -17,7 +17,7 @@ export default async function Home() {
   const freeMin = Number(s.free_shipping_min) || 0;
   const slides = banners.length ? banners : [
     { theme: 'studio', art: 'camera', kicker: 'بدون كهرباء · بدون واي فاي', title: 'راقب مكانك من جوالك وأنت في بيتك', subtitle: 'كاميرا على الطاقة الشمسية بشريحة 4G — تركّبها في المزرعة أو الاستراحة وتشتغل من نفسها.', cta_text: 'اطلبها الآن', cta_link: '/products' },
-    { theme: 'dark', kicker: '★★★★★ تقييم العملاء', title: '«مر عليها مطر وعجاج فوق السنة ولا تأثرت»', subtitle: 'أبو سعد — عميل اشترى الكاميرا. اقرأ بقية التقييمات من سلة وحراج.', cta_text: 'اقرأ التقييمات', cta_link: '/#reviews' },
+    { theme: 'dark', kicker: '★★★★★ تقييم العملاء', title: '«مر عليها مطر وعجاج فوق السنة ولا تأثرت»', subtitle: 'أبو سعد — عميل اشترى الكاميرا. اقرأ بقية تقييمات عملائنا.', cta_text: 'اقرأ التقييمات', cta_link: '/#reviews' },
     { theme: 'accent', kicker: 'توصيل لكل مدن المملكة', title: freeMin ? `شحن مجاني للطلبات فوق ${freeMin} ر.س` : 'توصيل سريع إلى باب بيتك', subtitle: `يصلك طلبك خلال ${s.delivery_days} أيام عمل${s.pay.cod ? '، وادفع عند الاستلام إن أحببت' : ''}.`, cta_text: 'اطلب الآن', cta_link: '/products' },
     ...(s.pay.tamara ? [{ theme: 'light', kicker: 'اشترِ الآن وادفع لاحقًا', title: 'قسّطها على 4 دفعات مع تمارا', subtitle: 'بدون فوائد وبدون رسوم — اختر تمارا عند الدفع.', cta_text: 'تسوّق بالتقسيط', cta_link: '/products' }] : []),
     { theme: 'brand', kicker: 'ما نتركك بعد الشراء', title: 'نشرح لك التركيب ونرد على استفساراتك', subtitle: 'سجّل دخولك وتابع طلبك من حسابك لحظة بلحظة.', cta_text: 'تتبّع طلبك', cta_link: '/track' },
