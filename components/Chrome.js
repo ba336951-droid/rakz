@@ -1,0 +1,53 @@
+'use client';
+import { useState } from 'react';
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+import { useShop, CartButton } from './Shop';
+import { Search, Menu, X, Pin } from './icons';
+
+export function Logo({ s, className = '' }) {
+  return <Link href="/" className={`flex items-center gap-2 font-extrabold text-xl tracking-tight ${className}`} aria-label={s.name}>
+    {s.logo ? <img src={s.logo} alt={s.name} className="h-10 w-auto max-w-40 object-contain" /> : <><span className="w-9 h-9 rounded-xl bg-brand text-white grid place-items-center text-lg">{[...s.name][0]}</span><span>{s.name}</span></>}
+  </Link>;
+}
+export function Header({ categories }) {
+  const { settings: s, track } = useShop();
+  const pathname = usePathname(); const router = useRouter();
+  const [menu, setMenu] = useState(false); const [q, setQ] = useState('');
+  if (pathname.startsWith('/admin')) return null;
+  const go = e => { e.preventDefault(); if (!q.trim()) return; track('search', { q: q.trim() }); setMenu(false); router.push(`/products?q=${encodeURIComponent(q.trim())}`); };
+  const SearchBox = ({ cls }) => <form onSubmit={go} role="search" className={`relative ${cls}`}><input value={q} onChange={e => setQ(e.target.value)} placeholder="ابحث عن منتج..." aria-label="بحث" className="input !rounded-full !py-2.5 !pr-11 !bg-slate-50" /><Search className="w-5 h-5 absolute right-4 top-1/2 -translate-y-1/2 text-slate-400" /></form>;
+  return <>
+    {s.announcement && <div className="bg-brand text-white text-center text-sm py-2 px-4 font-medium">{s.announcement}</div>}
+    <header className="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-slate-100">
+      <div className="container-x flex items-center gap-3 h-16">
+        <button className="md:hidden p-2 -mr-2" onClick={() => setMenu(true)} aria-label="القائمة"><Menu className="w-6 h-6" /></button>
+        <Logo s={s} />
+        {SearchBox({ cls: 'hidden md:block flex-1 max-w-xl mx-auto' })}
+        <div className="flex items-center gap-1 mr-auto md:mr-0">
+          <Link href="/track" className="hidden sm:flex items-center gap-1.5 text-sm text-slate-600 hover:text-brand px-3 py-2"><Pin className="w-4 h-4" />تتبّع طلبك</Link>
+          <CartButton />
+        </div>
+      </div>
+      <nav className="hidden md:block border-t border-slate-100"><div className="container-x flex gap-6 h-11 items-center text-sm font-medium overflow-x-auto no-scrollbar">
+        <Link href="/products" className="hover:text-brand whitespace-nowrap">كل المنتجات</Link>
+        <Link href="/products?sale=1" className="text-rose-600 whitespace-nowrap">العروض</Link>
+        {categories.map(c => <Link key={c.id} href={`/products?cat=${c.slug}`} className="hover:text-brand whitespace-nowrap">{c.name}</Link>)}
+      </div></nav>
+    </header>
+    {menu && <div className="fixed inset-0 z-50 md:hidden">
+      <div className="absolute inset-0 bg-slate-900/40" onClick={() => setMenu(false)} />
+      <div className="absolute top-0 bottom-0 right-0 w-[82%] max-w-sm bg-white p-5 overflow-y-auto fade-up">
+        <div className="flex items-center justify-between"><Logo s={s} /><button onClick={() => setMenu(false)} aria-label="إغلاق"><X /></button></div>
+        {SearchBox({ cls: 'mt-5' })}
+        <div className="mt-4 flex flex-col text-base font-medium divide-y divide-slate-100" onClick={() => setMenu(false)}>
+          <Link className="py-3.5" href="/products">كل المنتجات</Link>
+          <Link className="py-3.5 text-rose-600" href="/products?sale=1">العروض</Link>
+          {categories.map(c => <Link key={c.id} className="py-3.5" href={`/products?cat=${c.slug}`}>{c.name}</Link>)}
+          <Link className="py-3.5" href="/track">تتبّع طلبك</Link>
+        </div>
+      </div>
+    </div>}
+  </>;
+}
+export function HideOnAdmin({ children }) { return usePathname().startsWith('/admin') ? null : children; }
