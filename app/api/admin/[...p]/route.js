@@ -71,20 +71,26 @@ async function handle(req, ctx) {
   if (route === 'POST forgot') {
     if (limited('forgot:' + ipOf(req), 5, 15 * 60000)) return bad('محاولات كثيرة. حاول بعد 15 دقيقة.', 429);
     const d = await body(req); const [adm] = await sql`select * from admins where username=${str(d.username, 40)}`;
-    if (!adm) return bad('اسم المستخدم غير صحيح', 404);
-    if (mailReady() && adm.email) { try { await sendCode('adm', 'rst' + adm.id, adm.email); return json({ sent: true, to: maskMail(adm.email) }); } catch (e) { console.error('reset mail failed', e.message); } }
+    if (adm && mailReady() && adm.email) { try { await sendCode('adm', 'rst' + adm.id, adm.email); return json({ sent: true, to: maskMail(adm.email) }); } catch (e) { console.error('reset mail failed', e.message); } }
     return json({ sent: false, envReady: (process.env.ADMIN_RESET_CODE || '').length >= 8 });
   }
+  // With the owner-set ADMIN_RESET_CODE the admin account is re-created under the typed username; store data is untouched.
   if (route === 'POST reset') {
     if (limited('reset:' + ipOf(req), 8, 15 * 60000)) return bad('محاولات كثيرة. حاول بعد 15 دقيقة.', 429);
-    const d = await body(req); const [adm] = await sql`select * from admins where username=${str(d.username, 40)}`;
-    if (!adm) return bad('اسم المستخدم غير صحيح', 404);
+    const d = await body(req), u = str(d.username, 40);
+    if (u.length < 3) return bad('اسم المستخدم 3 أحرف على الأقل');
     if (String(d.password || '').length < 10) return bad('كلمة المرور الجديدة 10 أحرف على الأقل');
     const code = str(d.code, 100).trim(), env = process.env.ADMIN_RESET_CODE || '';
     const h = v => createHash('sha256').update(v).digest();
-    const byEnv = env.length >= 8 && code.length >= 8 && timingSafeEqual(h(code), h(env));
-    if (!byEnv && !(await checkCode('adm', 'rst' + adm.id, code))) return bad('الرمز غير صحيح أو انتهت مدته', 401);
-    await sql`update admins set pass_hash=${hashPass(String(d.password))} where id=${adm.id}`;
+    let [adm] = await sql`select * from admins where username=${u}`;
+    if (env.length >= 8 && code.length >= 8 && timingSafeEqual(h(code), h(env))) {
+      const [first] = adm ? [adm] : await sql`select * from admins order by id limit 1`;
+      [adm] = first ? await sql`update admins set username=${u}, pass_hash=${hashPass(String(d.password))} where id=${first.id} returning id, username`
+        : await sql`insert into admins(username, pass_hash) values(${u}, ${hashPass(String(d.password))}) returning id, username`;
+    } else {
+      if (!adm || !(await checkCode('adm', 'rst' + adm.id, code))) return bad('الرمز غير صحيح أو انتهت مدته', 401);
+      await sql`update admins set pass_hash=${hashPass(String(d.password))} where id=${adm.id}`;
+    }
     await setAdminCookie(adm); return json({ ok: true });
   }
   if (route === 'POST logout') { (await cookies()).delete('adm'); return json({ ok: true }); }
