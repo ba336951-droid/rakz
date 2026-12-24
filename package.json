@@ -8,6 +8,7 @@
     "start": "next start"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "@tailwindcss/postcss": "^4.3.5",
     "next": "^16.5.3",
     "postgres": "^4.3.0",

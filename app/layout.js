@@ -3,6 +3,7 @@ import { IBM_Plex_Sans_Arabic } from 'next/font/google';
 import { headers } from 'next/headers';
 import { getSettings, publicSettings, hasDb } from '@/lib/db';
 import { listCategories } from '@/lib/store';
+import Assistant from '@/components/Assistant';
 import { ShopProvider, CartDrawer, WhatsFab, LeadPopup } from '@/components/Shop';
 import { Header, HideOnAdmin } from '@/components/Chrome';
 import { Footer } from '@/components/Bits';
@@ -36,7 +37,7 @@ export default async function RootLayout({ children }) {
         <Header categories={categories} />
         <main className="flex-1">{children}</main>
         <HideOnAdmin><Footer s={s} categories={categories} /></HideOnAdmin>
-        <CartDrawer /><WhatsFab /><LeadPopup />
+        <CartDrawer /><WhatsFab /><Assistant /><LeadPopup />
       </ShopProvider>
       <Pixels s={s} />
     </body>

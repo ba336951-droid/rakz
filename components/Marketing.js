@@ -26,6 +26,8 @@ const BENEFITS = [
   ['ما نتركك بعد الشراء', 'نشرح لك التركيب والتشغيل ونرد على استفساراتك — وهذا أكثر شي يذكره عملاؤنا في تقييماتهم.'],
 ];
 
+export const BENEFITS_TEXT = BENEFITS.map(([t, d]) => `- ${t}: ${d}`).join('\n');
+
 export function Benefits() {
   return <section className="container-x py-8 sm:py-12">
     <div className="text-center max-w-2xl mx-auto"><h2 className="text-2xl sm:text-3xl font-extrabold">وش تستفيد من الكاميرا؟</h2><p className="text-slate-500 mt-2">مو مواصفات — هذا اللي يتغيّر عندك من أول يوم.</p></div>

@@ -185,7 +185,7 @@ export function WhatsFab() {
   const pathname = usePathname();
   if (!settings.whatsapp || pathname.startsWith('/admin') || pathname.startsWith('/checkout')) return null;
   const n = String(settings.whatsapp).replace(/\D/g, '').replace(/^0/, '966');
-  return <a href={`https://wa.me/${n}`} target="_blank" rel="noopener" onClick={() => track('whatsapp')} aria-label="تواصل عبر واتساب" className="fixed bottom-5 left-5 z-40 w-14 h-14 rounded-full bg-[#25D366] text-white grid place-items-center shadow-lg hover:scale-105 transition max-md:bottom-20"><Whats className="w-7 h-7" /></a>;
+  return <a href={`https://wa.me/${n}`} target="_blank" rel="noopener" onClick={() => track('whatsapp')} aria-label="تواصل عبر واتساب" className={`fixed bottom-5 left-5 z-40 w-14 h-14 rounded-full bg-[#25D366] text-white grid place-items-center shadow-lg hover:scale-105 transition max-md:bottom-20 ${settings.ai ? '!bottom-24 max-md:!bottom-36' : ''}`}><Whats className="w-7 h-7" /></a>;
 }
 
 export function LeadPopup() {
