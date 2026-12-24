@@ -11,9 +11,25 @@ const NAV = [['', [['home', 'الرئيسية'], ['orders', 'الطلبات'], [
   ['التسويق', [['carts', 'السلات المتروكة'], ['coupons', 'الكوبونات'], ['links', 'روابط الحملات'], ['pixels', 'البكسلات'], ['popup', 'جمع الأرقام'], ['leads', 'المشتركون']]],
   ['الإعدادات', [['store', 'هوية المتجر'], ['shipping', 'الشحن والضريبة'], ['payment', 'طرق الدفع'], ['account', 'حسابي']]]];
 
+function Forgot({ onDone, back }) {
+  const [f, setF] = useState({ username: '', code: '', password: '' }); const [st, setSt] = useState(null); const [err, setErr] = useState(''); const [busy, setBusy] = useState(false);
+  const run = async e => { e.preventDefault(); setErr(''); setBusy(true);
+    try { if (!st) setSt(await api('forgot', { method: 'POST', body: f })); else { await api('reset', { method: 'POST', body: f }); onDone(); return; } } catch (x) { setErr(x.message); } setBusy(false); };
+  return <div className="min-h-screen grid place-items-center p-4 bg-slate-100"><form onSubmit={run} className="card w-full max-w-sm p-7 space-y-4">
+    <div className="text-center"><img src="/logo.png" alt="" className="mx-auto h-12 object-contain" /><h1 className="mt-3 text-xl font-extrabold">استعادة كلمة المرور</h1></div>
+    <input className="input" dir="ltr" placeholder="اسم المستخدم" autoComplete="username" required readOnly={!!st} value={f.username} onChange={e => setF({ ...f, username: e.target.value })} />
+    {st && <><p className="text-sm text-slate-600 leading-7">{st.sent ? <>أرسلنا رمزًا إلى بريدك <b dir="ltr">{st.to}</b>. اكتبه هنا مع كلمة المرور الجديدة.</> : st.envReady ? 'اكتب رمز الاستعادة اللي حطيته في Vercel (ADMIN_RESET_CODE) مع كلمة المرور الجديدة.' : 'ما فيه بريد محفوظ لهذا الحساب. أضف المتغيّر ADMIN_RESET_CODE في إعدادات Vercel (رمز من اختيارك، 8 أحرف أو أكثر)، أعد النشر، ثم اكتبه هنا.'}</p>
+      <input className="input" dir="ltr" placeholder="الرمز" required value={f.code} onChange={e => setF({ ...f, code: e.target.value })} />
+      <input className="input" dir="ltr" type="password" placeholder="كلمة المرور الجديدة (10 أحرف+)" autoComplete="new-password" required minLength={10} value={f.password} onChange={e => setF({ ...f, password: e.target.value })} /></>}
+    {err && <p role="alert" className="text-sm text-rose-600 text-center">{err}</p>}
+    <button disabled={busy} className="btn btn-brand w-full">{busy ? '...' : st ? 'تغيير كلمة المرور والدخول' : 'متابعة'}</button>
+    <button type="button" onClick={back} className="block mx-auto text-sm text-slate-500 underline">رجوع لتسجيل الدخول</button></form></div>;
+}
 function Auth({ setup, onDone }) {
+  const [forgot, setForgot] = useState(false);
   const [f, setF] = useState({ username: '', password: '', store_name: '', email: '', code: '' }); const [otp, setOtp] = useState(null); const [err, setErr] = useState(''); const [busy, setBusy] = useState(false);
   const submit = async e => { e.preventDefault(); setErr(''); setBusy(true); try { const r = await api(setup ? 'setup' : 'login', { method: 'POST', body: f }); if (r?.otp) { setOtp(r.to); setBusy(false); return; } onDone(); } catch (x) { setErr(x.message); setBusy(false); } };
+  if (forgot) return <Forgot onDone={onDone} back={() => setForgot(false)} />;
   return <div className="min-h-screen grid place-items-center p-4 bg-slate-100"><form onSubmit={submit} className="card w-full max-w-sm p-7 space-y-4">
     <div className="text-center"><img src="/logo.png" alt="" className="mx-auto h-12 object-contain" /><h1 className="mt-3 text-xl font-extrabold">{setup ? 'إعداد لوحة التحكم' : 'دخول لوحة التحكم'}</h1>{setup && <p className="text-sm text-slate-500 mt-1">أنشئ حساب مدير المتجر — مرة واحدة فقط</p>}</div>
     {setup && <input className="input" placeholder="اسم المتجر" required value={f.store_name} onChange={e => setF({ ...f, store_name: e.target.value })} />}
@@ -22,7 +38,7 @@ function Auth({ setup, onDone }) {
     {err && <p role="alert" className="text-sm text-rose-600 text-center">{err}</p>}
     {setup && <input className="input" dir="ltr" type="email" placeholder="بريدك (لرمز الدخول)" value={f.email} onChange={e => setF({ ...f, email: e.target.value })} />}
     {otp && <><p className="text-sm text-slate-600 text-center">أرسلنا رمز تحقق إلى <b dir="ltr">{otp}</b></p><input className="input text-center tracking-widest" dir="ltr" inputMode="numeric" autoFocus placeholder="رمز التحقق" required maxLength={6} value={f.code} onChange={e => setF({ ...f, code: e.target.value })} /></>}
-    <button disabled={busy} className="btn btn-brand w-full">{busy ? '...' : setup ? 'إنشاء الحساب والدخول' : 'دخول'}</button></form></div>;
+    <button disabled={busy} className="btn btn-brand w-full">{busy ? '...' : setup ? 'إنشاء الحساب والدخول' : 'دخول'}</button>{!setup && <button type="button" onClick={() => setForgot(true)} className="block mx-auto text-sm text-slate-500 underline">نسيت كلمة المرور؟</button>}</form></div>;
 }
 
 export default function Admin() {

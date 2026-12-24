@@ -1,4 +1,4 @@
-import { randomBytes } from 'node:crypto';
+import { randomBytes, timingSafeEqual, createHash } from 'node:crypto';
 import { cookies } from 'next/headers';
 import { sql, ready, getSettings, saveSettings, DEFAULTS, SECRET_KEYS, slugify, num } from '@/lib/db';
 import { getAdmin, setAdminCookie, adminCount, hashPass, checkPass, limited, ipOf } from '@/lib/auth';
@@ -65,6 +65,26 @@ async function handle(req, ctx) {
         if (sent) return json({ otp: true, to: maskMail(adm.email) });
       } else if (!(await checkCode('adm', String(adm.id), str(d.code, 10)))) return bad('رمز التحقق غير صحيح أو انتهت مدته', 401);
     }
+    await setAdminCookie(adm); return json({ ok: true });
+  }
+  // Forgotten password: a code mailed to the admin's saved email, or the owner-set ADMIN_RESET_CODE env value as a fallback.
+  if (route === 'POST forgot') {
+    if (limited('forgot:' + ipOf(req), 5, 15 * 60000)) return bad('محاولات كثيرة. حاول بعد 15 دقيقة.', 429);
+    const d = await body(req); const [adm] = await sql`select * from admins where username=${str(d.username, 40)}`;
+    if (!adm) return bad('اسم المستخدم غير صحيح', 404);
+    if (mailReady() && adm.email) { try { await sendCode('adm', 'rst' + adm.id, adm.email); return json({ sent: true, to: maskMail(adm.email) }); } catch (e) { console.error('reset mail failed', e.message); } }
+    return json({ sent: false, envReady: (process.env.ADMIN_RESET_CODE || '').length >= 8 });
+  }
+  if (route === 'POST reset') {
+    if (limited('reset:' + ipOf(req), 8, 15 * 60000)) return bad('محاولات كثيرة. حاول بعد 15 دقيقة.', 429);
+    const d = await body(req); const [adm] = await sql`select * from admins where username=${str(d.username, 40)}`;
+    if (!adm) return bad('اسم المستخدم غير صحيح', 404);
+    if (String(d.password || '').length < 10) return bad('كلمة المرور الجديدة 10 أحرف على الأقل');
+    const code = str(d.code, 100).trim(), env = process.env.ADMIN_RESET_CODE || '';
+    const h = v => createHash('sha256').update(v).digest();
+    const byEnv = env.length >= 8 && code.length >= 8 && timingSafeEqual(h(code), h(env));
+    if (!byEnv && !(await checkCode('adm', 'rst' + adm.id, code))) return bad('الرمز غير صحيح أو انتهت مدته', 401);
+    await sql`update admins set pass_hash=${hashPass(String(d.password))} where id=${adm.id}`;
     await setAdminCookie(adm); return json({ ok: true });
   }
   if (route === 'POST logout') { (await cookies()).delete('adm'); return json({ ok: true }); }
