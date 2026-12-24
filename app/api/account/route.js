@@ -19,7 +19,9 @@ export async function POST(req) {
   if (act === 'logout') { (await cookies()).delete('cus'); return json({ ok: true }); }
   if (limited('acc:' + ipOf(req), 12, 600000)) return bad('محاولات كثيرة، حاول بعد قليل', 429);
   const phone = normPhone(b.phone), pass = String(b.password || '');
-  if (!phone) return bad('رقم الجوال غير صحيح — مثال: 05XXXXXXXX');
+  const email = str(b.email, 120).toLowerCase();
+  if (email && !/^\S+@\S+\.\S+$/.test(email)) return bad('البريد الإلكتروني غير صحيح');
+  if (!phone && act !== 'login') return bad('رقم الجوال غير صحيح — مثال: 05XXXXXXXX');
   if (act === 'verify') {
     const d = await checkCode('cus', phone, str(b.code, 10));
     if (!d?.pass) return bad('رمز التحقق غير صحيح أو انتهت مدته');
@@ -37,10 +39,10 @@ export async function POST(req) {
     if (pass.length < 8 || pass.length > 100) return bad('كلمة المرور 8 أحرف على الأقل');
     const [ex] = await sql`select id, pass from customers where phone=${phone}`;
     if (ex?.pass) return bad('هذا الرقم مسجّل من قبل، سجّل الدخول');
-    const email = str(b.email, 120).toLowerCase();
-    if (email && !/^\S+@\S+\.\S+$/.test(email)) return bad('البريد الإلكتروني غير صحيح');
+    if (!email) return bad('اكتب بريدك الإلكتروني');
+    const [dup] = await sql`select 1 from customers where lower(email)=${email} and pass is not null and phone<>${phone} limit 1`;
+    if (dup) return bad('هذا البريد مسجّل من قبل، سجّل الدخول');
     if (mailReady()) {
-      if (!email) return bad('اكتب بريدك الإلكتروني لإرسال رمز التحقق');
       if (limited('cuscode:' + phone, 4, 600000)) return bad('طلبت رموزًا كثيرة، حاول بعد 10 دقائق', 429);
       try { await sendCode('cus', phone, email, { name, email, pass: hashPass(pass) }); } catch (e) { console.error(e.message); return bad('تعذّر إرسال رمز التحقق إلى بريدك، تأكد منه وحاول مرة أخرى', 502); }
       return json({ verify: true, to: maskMail(email) });
@@ -52,9 +54,10 @@ export async function POST(req) {
     return json({ ok: true });
   }
   if (act === 'login') {
-    if (limited('accp:' + phone, 8, 900000)) return bad('محاولات كثيرة لهذا الرقم، حاول بعد ربع ساعة', 429);
-    const [c] = await sql`select id, pass from customers where phone=${phone}`;
-    if (!c?.pass || !checkPass(pass, c.pass)) return bad('رقم الجوال أو كلمة المرور غير صحيحة', 401);
+    if (!email && !phone) return bad('اكتب بريدك الإلكتروني');
+    if (limited('accp:' + (email || phone), 8, 900000)) return bad('محاولات كثيرة لهذا الحساب، حاول بعد ربع ساعة', 429);
+    const [c] = email ? await sql`select id, pass from customers where lower(email)=${email} and pass is not null order by id limit 1` : await sql`select id, pass from customers where phone=${phone}`;
+    if (!c?.pass || !checkPass(pass, c.pass)) return bad('البريد أو كلمة المرور غير صحيحة', 401);
     await sql`update customers set last_seen=now() where id=${c.id}`;
     await setCustomerCookie(c.id);
     return json({ ok: true });
