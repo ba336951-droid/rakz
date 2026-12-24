@@ -27,6 +27,7 @@ export function ProductCard({ p, lowStock = 5 }) {
       <Link href={`/p/${p.slug}`} className="font-semibold text-sm leading-6 line-clamp-2 min-h-12 hover:text-brand">{p.name}</Link>
       <Stars value={p.rating} count={p.reviews} />
       <Price p={p} />
+      {p.slug === 'solar-camera-4g' && <p className="text-xs font-semibold text-emerald-700">🔥 تم طلب أكثر من 100 حبة</p>}
       {p.in_stock && p.track_stock && p.stock <= lowStock && <p className="text-xs font-medium text-amber-700">باقي {p.stock} فقط</p>}
       <div className="mt-auto pt-1"><AddButton product={{ id: p.id, name: p.name, slug: p.slug, price: p.price, options: p.options, in_stock: p.in_stock }} /></div>
     </div>

@@ -34,6 +34,7 @@ export default async function ProductPage({ params }) {
         <h1 className="text-2xl sm:text-3xl font-extrabold leading-snug">{p.name}</h1>
         <div className="mt-2"><a href="#reviews"><Stars value={p.rating} count={p.reviews} size="w-4 h-4" /></a></div>
         <div className="mt-4"><Price p={p} big /><p className="text-xs text-slate-400 mt-1">السعر شامل ضريبة القيمة المضافة</p></div>
+        {p.slug === 'solar-camera-4g' && <p className="mt-3 text-sm font-semibold text-emerald-700">🔥 تم طلب أكثر من 100 حبة</p>}
         {low && <p className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-amber-50 text-amber-800 text-sm font-semibold px-3 py-1.5"><Clock className="w-4 h-4" />سارع بالطلب — باقي {p.stock} فقط في المخزون</p>}
         <div className="mt-6"><Buy p={light} /></div>
         <ul className="mt-6 grid gap-2.5 text-sm text-slate-600">
