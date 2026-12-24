@@ -6,8 +6,13 @@ import { useShop, CartButton } from './Shop';
 import { Search, Menu, X, Pin, User } from './icons';
 
 export function Logo({ s, className = '' }) {
-  return <Link href="/" className={`flex items-center gap-2 font-extrabold text-xl tracking-tight ${className}`} aria-label={s.name}>
-    {s.logo ? <img src={s.logo} alt={s.name} className="h-11 sm:h-12 w-auto max-w-44 object-contain" /> : <><span className="w-9 h-9 rounded-xl bg-brand text-white grid place-items-center text-lg">{[...s.name][0]}</span><span>{s.name}</span></>}
+  const own = s.logo === '/logo.png';
+  return <Link href="/" className={`flex items-center gap-3 font-extrabold tracking-tight ${className}`} aria-label={s.name}>
+    {own ? <><img src="/logo.png" alt="" width="1626" height="446" className="h-7 sm:h-8 w-auto" />
+      <span className="h-8 w-px bg-slate-200" aria-hidden="true" />
+      <span className="leading-none"><span className="block text-[15px] sm:text-base">{s.name}</span><span className="block mt-1 text-[10px] font-bold tracking-[0.35em] text-amber-600" dir="ltr">ONE</span></span></>
+      : s.logo ? <img src={s.logo} alt={s.name} className="h-11 sm:h-12 w-auto max-w-44 object-contain" />
+      : <><span className="w-9 h-9 rounded-xl bg-brand text-white grid place-items-center text-lg">{[...s.name][0]}</span><span className="text-xl">{s.name}</span></>}
   </Link>;
 }
 export function Header({ categories }) {
