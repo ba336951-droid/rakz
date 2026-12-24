@@ -5,6 +5,8 @@ import { getAdmin, setAdminCookie, adminCount, hashPass, checkPass, limited, ipO
 import { restock, STATUS } from '@/lib/store';
 import { tamaraCapture } from '@/lib/pay';
 import { json, bad, body, str } from '@/lib/http';
+import { mailReady, sendCode, checkCode, maskMail } from '@/lib/mail';
+const okMail = e => /^\S+@\S+\.\S+$/.test(e);
 
 // Editable columns per table: anything not listed here can never be written from the dashboard.
 const TABLES = {
@@ -44,7 +46,8 @@ async function handle(req, ctx) {
     if ((await adminCount()) > 0) return bad('تم إعداد الحساب مسبقًا', 403);
     const d = await body(req), u = str(d.username, 40), pw = String(d.password || '');
     if (u.length < 3 || pw.length < 10) return bad('اسم المستخدم 3 أحرف على الأقل وكلمة المرور 10 أحرف على الأقل');
-    const [adm] = await sql`insert into admins(username, pass_hash) select ${u}, ${hashPass(pw)} where not exists (select 1 from admins) returning id, username`;
+    const em = str(d.email, 120).toLowerCase(); if (em && !okMail(em)) return bad('البريد الإلكتروني غير صحيح');
+    const [adm] = await sql`insert into admins(username, pass_hash, email) select ${u}, ${hashPass(pw)}, ${em || null} where not exists (select 1 from admins) returning id, username`;
     if (!adm) return bad('تم إعداد الحساب مسبقًا', 403);
     if (d.store_name) await saveSettings({ name: str(d.store_name, 60) });
     await setAdminCookie(adm); return json({ ok: true });
@@ -54,6 +57,14 @@ async function handle(req, ctx) {
     const d = await body(req);
     const [adm] = await sql`select * from admins where username=${str(d.username, 40)}`;
     if (!adm || !checkPass(String(d.password || ''), adm.pass_hash)) return bad('بيانات الدخول غير صحيحة', 401);
+    if (mailReady() && adm.email) {
+      if (!d.code) {
+        if (limited('admcode:' + adm.id, 5, 15 * 60000)) return bad('طلبت رموزًا كثيرة. حاول بعد 15 دقيقة.', 429);
+        // If the mail service itself is down the owner must not be locked out of the store: fall back to the password alone.
+        let sent = true; try { await sendCode('adm', String(adm.id), adm.email); } catch (e) { console.error('admin code mail failed', e.message); sent = false; }
+        if (sent) return json({ otp: true, to: maskMail(adm.email) });
+      } else if (!(await checkCode('adm', String(adm.id), str(d.code, 10)))) return bad('رمز التحقق غير صحيح أو انتهت مدته', 401);
+    }
     await setAdminCookie(adm); return json({ ok: true });
   }
   if (route === 'POST logout') { (await cookies()).delete('adm'); return json({ ok: true }); }
@@ -62,6 +73,12 @@ async function handle(req, ctx) {
   if (!admin) return bad('غير مصرح', 401);
   const q = new URL(req.url).searchParams;
 
+  if (route === 'GET me') { const [adm] = await sql`select email from admins where id=${admin.id}`; return json({ email: adm?.email || '', mail: mailReady() }); }
+  if (route === 'POST email') {
+    const d = await body(req), em = str(d.email, 120).toLowerCase();
+    if (em && !okMail(em)) return bad('البريد الإلكتروني غير صحيح');
+    await sql`update admins set email=${em || null} where id=${admin.id}`; return json({ ok: true });
+  }
   if (route === 'POST password') {
     const d = await body(req); const [adm] = await sql`select * from admins where id=${admin.id}`;
     if (!adm || !checkPass(String(d.current || ''), adm.pass_hash)) return bad('كلمة المرور الحالية غير صحيحة');

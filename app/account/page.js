@@ -6,7 +6,7 @@ import { money, useShop } from '@/components/Shop';
 export default function Account() {
   const [me, setMe] = useState(undefined); const [orders, setOrders] = useState([]);
   const [mode, setMode] = useState('login');
-  const [f, setF] = useState({ name: '', phone: '', password: '' });
+  const [f, setF] = useState({ name: '', phone: '', password: '', email: '', code: '' }); const [verify, setVerify] = useState(null);
   const [err, setErr] = useState(''); const [busy, setBusy] = useState(false); const [showPw, setShowPw] = useState(false); const [fromBuy, setFromBuy] = useState(false);
   const { settings } = useShop();
   const wa = settings.whatsapp && `https://wa.me/${String(settings.whatsapp).replace(/\D/g, '').replace(/^0/, '966')}?text=${encodeURIComponent('السلام عليكم، نسيت كلمة المرور لحسابي')}`;
@@ -16,9 +16,10 @@ export default function Account() {
   const submit = async e => {
     e.preventDefault(); if (busy) return; setErr(''); setBusy(true);
     try {
-      const r = await fetch('/api/account', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...f, action: mode }) });
+      const r = await fetch('/api/account', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...f, action: verify ? 'verify' : mode }) });
       const j = await r.json();
       if (!r.ok) { setErr(j.error || 'حدث خطأ، حاول مرة أخرى'); setBusy(false); return; }
+      if (j.verify) { setVerify(j.to); setBusy(false); return; }
       const n = next(); if (n) { location.href = n; return; }
       await load(); setBusy(false);
     } catch { setErr('تعذّر الاتصال، تحقق من الإنترنت وحاول مرة أخرى'); setBusy(false); }
@@ -36,14 +37,20 @@ export default function Account() {
         {[['login', 'تسجيل الدخول'], ['register', 'حساب جديد']].map(([k, t]) => <button key={k} type="button" onClick={() => { setMode(k); setErr(''); }} className={`rounded-lg py-2.5 transition ${mode === k ? 'bg-white shadow-sm' : 'text-slate-500'}`}>{t}</button>)}
       </div>
       {err && <div role="alert" className="mt-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 text-sm font-medium">{err}</div>}
-      <form onSubmit={submit} className="mt-5 space-y-4">
+      {verify ? <form onSubmit={submit} className="mt-5 space-y-4">
+        <p className="text-sm text-slate-600 text-center leading-7">أرسلنا رمز تحقق من 6 أرقام إلى <b dir="ltr">{verify}</b><br />اكتبه هنا لتفعيل حسابك. (شيّك على الرسائل غير المرغوبة لو ما لقيته)</p>
+        <input className="input text-center text-xl tracking-widest" dir="ltr" inputMode="numeric" autoFocus required maxLength={6} placeholder="------" value={f.code} onChange={set('code')} aria-label="رمز التحقق" />
+        <button disabled={busy} className="btn btn-brand w-full !py-3.5">{busy ? 'لحظة...' : 'تأكيد وتفعيل الحساب'}</button>
+        <button type="button" className="block mx-auto text-sm text-slate-500 underline" onClick={() => { setVerify(null); setErr(''); setF({ ...f, code: '' }); }}>تعديل البريد أو إعادة الإرسال</button>
+      </form> : <form onSubmit={submit} className="mt-5 space-y-4">
         {mode === 'register' && <label className="block"><span className="text-sm font-semibold mb-1.5 block">الاسم الكامل</span><input className="input" required minLength={3} maxLength={80} autoComplete="name" value={f.name} onChange={set('name')} /></label>}
+        {mode === 'register' && <label className="block"><span className="text-sm font-semibold mb-1.5 block">البريد الإلكتروني{!settings.mail && <span className="font-normal text-slate-400"> (اختياري)</span>}</span><input className="input" type="email" dir="ltr" style={{ textAlign: 'right' }} required={!!settings.mail} maxLength={120} autoComplete="email" placeholder="name@example.com" value={f.email} onChange={set('email')} />{settings.mail && <span className="text-xs text-slate-400 mt-1 block">نرسل لك عليه رمز تحقق لتفعيل الحساب</span>}</label>}
         <label className="block"><span className="text-sm font-semibold mb-1.5 block">رقم الجوال</span><input className="input" required inputMode="tel" dir="ltr" style={{ textAlign: 'right' }} placeholder="05XXXXXXXX" autoComplete="tel" value={f.phone} onChange={set('phone')} /></label>
         <label className="block"><span className="text-sm font-semibold mb-1.5 block">كلمة المرور</span><span className="relative block"><input className="input" required type={showPw ? 'text' : 'password'} dir="ltr" style={{ textAlign: 'right' }} minLength={mode === 'register' ? 8 : 1} maxLength={100} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} value={f.password} onChange={set('password')} /><button type="button" onClick={() => setShowPw(!showPw)} className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-500">{showPw ? 'إخفاء' : 'إظهار'}</button></span>{mode === 'register' && <span className="text-xs text-slate-400 mt-1 block">8 أحرف على الأقل</span>}</label>
         <button disabled={busy} className="btn btn-brand w-full !py-3.5">{busy ? 'لحظة...' : mode === 'login' ? 'دخول' : 'إنشاء الحساب'}</button>
         {mode === 'register' ? <p className="text-xs text-slate-500 text-center">بإنشاء الحساب توافق على <Link href="/page/terms" className="underline">الشروط والأحكام</Link> و<Link href="/page/privacy" className="underline">سياسة الخصوصية</Link>.</p>
           : wa && <p className="text-sm text-center text-slate-500">نسيت كلمة المرور؟ <a href={wa} target="_blank" rel="noopener" className="underline font-semibold text-slate-700">راسلنا على واتساب</a> ونرجّعها لك.</p>}
-      </form>
+      </form>}
     </div>
   </div>;
 

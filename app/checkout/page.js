@@ -5,7 +5,7 @@ import { useShop, money, CartLine, CouponBox, FreeShipBar } from '@/components/S
 import { Shield, Card, Truck } from '@/components/icons';
 
 const CITIES = ['الرياض', 'جدة', 'مكة المكرمة', 'المدينة المنورة', 'الدمام', 'الخبر', 'الظهران', 'الأحساء', 'الطائف', 'بريدة', 'عنيزة', 'تبوك', 'حائل', 'أبها', 'خميس مشيط', 'جازان', 'نجران', 'الباحة', 'الجبيل', 'القطيف', 'ينبع', 'حفر الباطن', 'الخرج', 'عرعر', 'سكاكا', 'القريات', 'الرس', 'بيشة', 'الدوادمي', 'المجمعة', 'الزلفي', 'رابغ', 'القنفذة', 'محايل عسير', 'صبيا', 'شرورة', 'وادي الدواسر', 'مدينة أخرى'];
-const METHODS = { moyasar: ['بطاقة مدى / فيزا / Apple Pay', 'دفع فوري آمن عبر ميسر'], tamara: ['قسّطها مع تمارا', 'على 4 دفعات بدون فوائد'], cod: ['الدفع عند الاستلام', 'ادفع نقدًا عند وصول طلبك'], bank: ['تحويل بنكي', 'حوّل المبلغ وأرسل الإيصال'] };
+const METHODS = { moyasar: ['مدى / Apple Pay / بطاقة ائتمانية', 'دفع فوري آمن عبر ميسر'], tamara: ['قسّطها مع تمارا', 'على 4 دفعات بدون فوائد'], tabby: ['قسّطها مع تابي', 'على 4 دفعات بدون فوائد'], cod: ['الدفع عند الاستلام', 'ادفع نقدًا عند وصول طلبك'], bank: ['تحويل بنكي', 'حوّل المبلغ وأرسل الإيصال'] };
 
 export default function Checkout() {
   const { cart, items, coupon, loaded, track, reprice, clear, settings: s, vid, utm } = useShop();
@@ -60,7 +60,7 @@ export default function Checkout() {
         <section className="card p-5 sm:p-6"><h2 className="font-bold text-lg mb-4">2. طريقة الدفع</h2>
           {!methods.length ? <p className="text-rose-600">لا توجد طريقة دفع مفعّلة حاليًا.</p> : <div className="space-y-2.5">{methods.map(k => <label key={k} className={`flex items-center gap-3 rounded-xl border p-4 cursor-pointer transition ${pay === k ? 'border-brand bg-brand-soft ring-2 ring-brand/15' : 'border-slate-200 hover:border-slate-300'}`}>
             <input type="radio" name="pay" className="w-4 h-4 accent-[var(--brand)]" checked={pay === k} onChange={() => setPay(k)} />
-            <div className="flex-1"><div className="font-semibold">{METHODS[k][0]}</div><div className="text-sm text-slate-500">{k === 'tamara' && cart ? `4 دفعات بقيمة ${money(cart.total / 4)} بدون فوائد` : k === 'cod' && Number(s.cod_fee) > 0 ? `رسوم إضافية ${money(s.cod_fee)}` : METHODS[k][1]}</div></div>
+            <div className="flex-1"><div className="font-semibold">{METHODS[k][0]}</div><div className="text-sm text-slate-500">{(k === 'tamara' || k === 'tabby') && cart ? `4 دفعات بقيمة ${money(cart.total / 4)} بدون فوائد` : k === 'cod' && Number(s.cod_fee) > 0 ? `رسوم إضافية ${money(s.cod_fee)}` : METHODS[k][1]}</div></div>
             <Card className="w-6 h-6 text-slate-400" /></label>)}</div>}
           {pay === 'bank' && <div className="mt-3 rounded-xl bg-slate-50 p-4 text-sm prose-ar">{s.bank_details}</div>}
         </section>

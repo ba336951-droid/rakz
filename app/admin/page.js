@@ -12,14 +12,16 @@ const NAV = [['', [['home', 'الرئيسية'], ['orders', 'الطلبات'], [
   ['الإعدادات', [['store', 'هوية المتجر'], ['shipping', 'الشحن والضريبة'], ['payment', 'طرق الدفع'], ['account', 'حسابي']]]];
 
 function Auth({ setup, onDone }) {
-  const [f, setF] = useState({ username: '', password: '', store_name: '' }); const [err, setErr] = useState(''); const [busy, setBusy] = useState(false);
-  const submit = async e => { e.preventDefault(); setErr(''); setBusy(true); try { await api(setup ? 'setup' : 'login', { method: 'POST', body: f }); onDone(); } catch (x) { setErr(x.message); setBusy(false); } };
+  const [f, setF] = useState({ username: '', password: '', store_name: '', email: '', code: '' }); const [otp, setOtp] = useState(null); const [err, setErr] = useState(''); const [busy, setBusy] = useState(false);
+  const submit = async e => { e.preventDefault(); setErr(''); setBusy(true); try { const r = await api(setup ? 'setup' : 'login', { method: 'POST', body: f }); if (r?.otp) { setOtp(r.to); setBusy(false); return; } onDone(); } catch (x) { setErr(x.message); setBusy(false); } };
   return <div className="min-h-screen grid place-items-center p-4 bg-slate-100"><form onSubmit={submit} className="card w-full max-w-sm p-7 space-y-4">
     <div className="text-center"><div className="mx-auto w-14 h-14 rounded-2xl bg-brand text-white grid place-items-center text-2xl font-extrabold">م</div><h1 className="mt-3 text-xl font-extrabold">{setup ? 'إعداد لوحة التحكم' : 'دخول لوحة التحكم'}</h1>{setup && <p className="text-sm text-slate-500 mt-1">أنشئ حساب مدير المتجر — مرة واحدة فقط</p>}</div>
     {setup && <input className="input" placeholder="اسم المتجر" required value={f.store_name} onChange={e => setF({ ...f, store_name: e.target.value })} />}
     <input className="input" dir="ltr" placeholder="اسم المستخدم" autoComplete="username" required minLength={3} value={f.username} onChange={e => setF({ ...f, username: e.target.value })} />
     <input className="input" dir="ltr" type="password" placeholder={setup ? 'كلمة مرور قوية (10 أحرف+)' : 'كلمة المرور'} autoComplete={setup ? 'new-password' : 'current-password'} required minLength={setup ? 10 : 1} value={f.password} onChange={e => setF({ ...f, password: e.target.value })} />
     {err && <p role="alert" className="text-sm text-rose-600 text-center">{err}</p>}
+    {setup && <input className="input" dir="ltr" type="email" placeholder="بريدك (لرمز الدخول)" value={f.email} onChange={e => setF({ ...f, email: e.target.value })} />}
+    {otp && <><p className="text-sm text-slate-600 text-center">أرسلنا رمز تحقق إلى <b dir="ltr">{otp}</b></p><input className="input text-center tracking-widest" dir="ltr" inputMode="numeric" autoFocus placeholder="رمز التحقق" required maxLength={6} value={f.code} onChange={e => setF({ ...f, code: e.target.value })} /></>}
     <button disabled={busy} className="btn btn-brand w-full">{busy ? '...' : setup ? 'إنشاء الحساب والدخول' : 'دخول'}</button></form></div>;
 }
 

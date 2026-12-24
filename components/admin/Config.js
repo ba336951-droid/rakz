@@ -29,6 +29,8 @@ export function Settings({ tab, onSaved }) {
       <div className="grid sm:grid-cols-2 gap-4">{T('moyasar_sk', 'المفتاح السري Secret Key', { ltr: true, ph: 'sk_live_...' })}{T('moyasar_pk', 'المفتاح العام Publishable Key (اختياري)', { ltr: true, ph: 'pk_live_...' })}</div></Card>
     <Card title="تمارا — قسّطها على 4 دفعات"><p className="text-sm text-slate-500 mb-3 leading-7">بعد قبول متجرك في tamara.co يرسلون لك API Token. الصقه هنا. فعّل «وضع التجربة» فقط إذا كان المفتاح من بيئة Sandbox.</p>
       <div className="grid sm:grid-cols-2 gap-4">{T('tamara_token', 'API Token', { ltr: true })}<div className="pt-7"><Toggle label="وضع التجربة (Sandbox)" checked={s.tamara_sandbox} onChange={set('tamara_sandbox')} /></div></div></Card>
+    <Card title="تابي — قسّطها على 4 دفعات"><p className="text-sm text-slate-500 mb-3 leading-7">بعد قبول متجرك في tabby.ai يعطونك المفتاح السري (Secret Key) ورمز المتجر (Merchant Code). الصقهما هنا وتظهر تابي للعملاء تلقائيًا.</p>
+      <div className="grid sm:grid-cols-2 gap-4">{T('tabby_sk', 'المفتاح السري Secret Key', { ltr: true, ph: 'sk_...' })}{T('tabby_merchant', 'رمز المتجر Merchant Code', { ltr: true })}</div></Card>
     <Card title="طرق أخرى"><div className="grid sm:grid-cols-2 gap-4"><div><Toggle label="الدفع عند الاستلام" checked={s.cod} onChange={set('cod')} hint="يرفع عدد الطلبات لكنه يزيد المرتجعات — رسوم بسيطة تقلل الطلبات غير الجادة" />{T('cod_fee', 'رسوم الدفع عند الاستلام (ر.س)', { type: 'number', ltr: true })}</div>
       <div><Toggle label="تحويل بنكي" checked={s.bank} onChange={set('bank')} />{T('bank_details', 'بيانات الحساب البنكي', { area: 3, ph: 'اسم البنك، اسم صاحب الحساب، الآيبان' })}</div></div>{save}</Card>
   </div>;
@@ -68,7 +70,11 @@ export function LinkBuilder() {
   </Card>;
 }
 export function Account() {
-  const [f, setF] = useState({ current: '', next: '' });
-  return <Card title="تغيير كلمة المرور"><div className="grid sm:grid-cols-2 gap-4 max-w-xl"><Field label="الحالية"><input className="input" type="password" dir="ltr" value={f.current} onChange={e => setF({ ...f, current: e.target.value })} /></Field><Field label="الجديدة (10 أحرف على الأقل)"><input className="input" type="password" dir="ltr" value={f.next} onChange={e => setF({ ...f, next: e.target.value })} /></Field></div>
-    <Save className="mt-4" onSave={async () => { await api('password', { method: 'POST', body: f }); setF({ current: '', next: '' }); }} label="تغيير كلمة المرور" /></Card>;
+  const [f, setF] = useState({ current: '', next: '' }); const [me, setMe] = useState(null); const [email, setEmail] = useState('');
+  useEffect(() => { api('me').then(j => { setMe(j); setEmail(j.email || ''); }).catch(() => {}); }, []);
+  return <div className="space-y-4"><Card title="بريد المدير ورمز الدخول"><p className="text-sm text-slate-500 mb-3 leading-7">اكتب بريدك هنا، وعند كل تسجيل دخول للوحة يوصلك رمز تحقق على هذا البريد.{me && !me.mail && <b className="text-amber-700"> خدمة البريد غير مربوطة بعد، فالرمز ما ينرسل حتى تنربط.</b>}</p>
+    <div className="max-w-md"><Field label="البريد الإلكتروني"><input className="input" type="email" dir="ltr" value={email} onChange={e => setEmail(e.target.value)} /></Field></div>
+    <Save className="mt-4" onSave={async () => { await api('email', { method: 'POST', body: { email } }); }} label="حفظ البريد" /></Card>
+  <Card title="تغيير كلمة المرور"><div className="grid sm:grid-cols-2 gap-4 max-w-xl"><Field label="الحالية"><input className="input" type="password" dir="ltr" value={f.current} onChange={e => setF({ ...f, current: e.target.value })} /></Field><Field label="الجديدة (10 أحرف على الأقل)"><input className="input" type="password" dir="ltr" value={f.next} onChange={e => setF({ ...f, next: e.target.value })} /></Field></div>
+    <Save className="mt-4" onSave={async () => { await api('password', { method: 'POST', body: f }); setF({ current: '', next: '' }); }} label="تغيير كلمة المرور" /></Card></div>;
 }

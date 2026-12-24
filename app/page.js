@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { sql, getSettings, publicSettings } from '@/lib/db';
 import { listProducts, listCategories } from '@/lib/store';
-import { Grid, Section, Trust } from '@/components/Bits';
+import { Grid, Section, Trust, PayStrip } from '@/components/Bits';
 import { Star } from '@/components/icons';
 import Hero from '@/components/Hero';
 import { Benefits, Testimonials, AppPreview } from '@/components/Marketing';
@@ -27,6 +27,7 @@ export default async function Home() {
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }} />
     <h1 className="sr-only">{s.name} — كاميرا مراقبة بالطاقة الشمسية وشريحة 4G</h1>
     <Hero slides={slides} />
+    <PayStrip s={s} />
     <div className="mt-5 sm:mt-7"><Trust s={s} /></div>
     {featured.length > 0 && <Section title="اختيارنا لك" sub="منتجات مميزة ننصحك بها" href="/products"><Grid products={featured} lowStock={s.low_stock} /></Section>}
     <AppPreview href={buy} />

@@ -45,11 +45,16 @@ export function Section({ title, sub, href, children }) {
 export function Trust({ s }) {
   const items = [
     [Truck, 'توصيل سريع', `خلال ${s.delivery_days} أيام عمل`],
-    [Shield, 'دفع آمن 100%', 'مدى · فيزا · Apple Pay'],
-    s.pay.tamara ? [Card, 'قسّطها مع تمارا', '4 دفعات بدون فوائد'] : [Card, 'طرق دفع متعددة', s.pay.cod ? 'والدفع عند الاستلام' : 'ادفع بالطريقة التي تناسبك'],
+    [Shield, 'دفع آمن 100%', 'مدى · Apple Pay'],
+    s.pay.tamara || s.pay.tabby ? [Card, s.pay.tamara && s.pay.tabby ? 'قسّطها مع تمارا أو تابي' : s.pay.tamara ? 'قسّطها مع تمارا' : 'قسّطها مع تابي', '4 دفعات بدون فوائد'] : [Card, 'طرق دفع متعددة', s.pay.cod ? 'والدفع عند الاستلام' : 'ادفع بالطريقة التي تناسبك'],
     [Refresh, 'استبدال واسترجاع', 'خلال 7 أيام من الاستلام'],
   ];
   return <div className="container-x"><div className="grid grid-cols-2 lg:grid-cols-4 gap-3">{items.map(([Ic, t, d], i) => <div key={i} className="card flex items-center gap-3 p-3.5 sm:p-4"><span className="w-11 h-11 shrink-0 rounded-xl bg-brand-soft text-brand grid place-items-center"><Ic className="w-5 h-5" /></span><div className="min-w-0"><div className="font-bold text-sm">{t}</div><div className="text-xs text-slate-500 truncate">{d}</div></div></div>)}</div></div>;
+}
+export function PayStrip({ s }) {
+  const m = [s.pay.moyasar && 'مدى', s.pay.moyasar && 'Apple Pay', s.pay.tamara && 'تمارا', s.pay.tabby && 'تابي'].filter(Boolean);
+  if (!m.length) return null;
+  return <div className="container-x mt-4 sm:mt-5"><div className="card px-4 py-3 flex flex-wrap items-center justify-center gap-2 text-sm"><span className="font-bold ml-1">ادفع بالطريقة اللي تناسبك:</span>{m.map(x => <span key={x} className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 font-semibold" dir="auto">{x}</span>)}</div></div>;
 }
 export function Footer({ s, categories }) {
   const wa = s.whatsapp && `https://wa.me/${String(s.whatsapp).replace(/\D/g, '').replace(/^0/, '966')}`;
@@ -68,7 +73,7 @@ export function Footer({ s, categories }) {
     </div>
     <div className="border-t border-white/10"><div className="container-x py-5 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
       <div>© {new Date().getFullYear()} {s.name}. جميع الحقوق محفوظة.{s.cr && <> · سجل تجاري: {s.cr}</>}{s.vat_no && <> · الرقم الضريبي: {s.vat_no}</>}</div>
-      <div className="flex flex-wrap gap-1.5">{['مدى', 'Visa', 'Mastercard', 'Apple Pay', s.pay.tamara && 'تمارا', s.pay.cod && 'عند الاستلام'].filter(Boolean).map(x => <span key={x} className="rounded-md bg-white/10 px-2 py-1">{x}</span>)}</div>
+      <div className="flex flex-wrap gap-1.5">{['مدى', 'Apple Pay', s.pay.tamara && 'تمارا', s.pay.tabby && 'تابي', s.pay.cod && 'عند الاستلام'].filter(Boolean).map(x => <span key={x} className="rounded-md bg-white/10 px-2 py-1">{x}</span>)}</div>
     </div></div>
   </footer>;
 }
