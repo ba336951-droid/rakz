@@ -14,7 +14,12 @@ export default async function Home() {
     sql`select r.name, r.rating, r.body, p.name product, p.slug from reviews r join products p on p.id=r.product_id where r.approved and r.rating>=4 and length(r.body)>10 order by r.created_at desc limit 6`,
   ]);
   const freeMin = Number(s.free_shipping_min) || 0;
-  const slides = banners.length ? banners : [{ theme: 'brand', kicker: freeMin ? `شحن مجاني للطلبات فوق ${freeMin} ر.س` : 'أهلًا بك', title: s.name, subtitle: s.tagline, cta_text: 'تسوّق الآن', cta_link: '/products' }];
+  const slides = banners.length ? banners : [
+    { theme: 'dark', art: 'lens', kicker: 'أهلًا بك في ' + s.name, title: s.tagline, subtitle: 'تشكيلة مختارة بعناية، بضمان وجودة تثق بها.', cta_text: 'تسوّق الآن', cta_link: '/products' },
+    { theme: 'accent', kicker: 'توصيل لكل مدن المملكة', title: freeMin ? `شحن مجاني للطلبات فوق ${freeMin} ر.س` : 'توصيل سريع إلى باب بيتك', subtitle: `يصلك طلبك خلال ${s.delivery_days} أيام عمل${s.pay.cod ? '، وادفع عند الاستلام إن أحببت' : ''}.`, cta_text: 'اطلب الآن', cta_link: '/products' },
+    ...(s.pay.tamara ? [{ theme: 'light', kicker: 'اشترِ الآن وادفع لاحقًا', title: 'قسّطها على 4 دفعات مع تمارا', subtitle: 'بدون فوائد وبدون رسوم — اختر تمارا عند الدفع.', cta_text: 'تسوّق بالتقسيط', cta_link: '/products' }] : []),
+    { theme: 'dark', kicker: 'تابع طلبك لحظة بلحظة', title: 'من الطلب إلى باب بيتك', subtitle: 'تتبّع شحنتك برقم الطلب ورقم الجوال في أي وقت.', cta_text: 'تتبّع طلبك', cta_link: '/track' },
+  ];
   const empty = !fresh.length;
   const ld = { '@context': 'https://schema.org', '@type': 'Store', name: s.name, description: s.description || s.tagline, telephone: s.phone || undefined, email: s.email || undefined, image: s.logo || undefined };
   return <>
