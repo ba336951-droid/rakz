@@ -14,8 +14,10 @@ export default async function Home() {
     listProducts({ sort: 'best', limit: 8 }), listProducts({ sort: 'new', limit: 8 }),
     sql`select r.name, r.rating, r.body, p.name product, p.slug from reviews r join products p on p.id=r.product_id where r.approved and r.rating>=4 and length(r.body)>10 order by r.created_at desc limit 6`,
   ]);
+  const [promo] = await sql`select code, value from coupons where code='SA5' and active and type='percent' and (expires_at is null or expires_at > now())`;
   const buy = fresh.length === 1 ? `/p/${fresh[0].slug}` : '/products';
   const slides = banners.length ? banners : [
+    ...(promo ? [{ theme: 'studio', art: 'camera', kicker: 'عرض خاص', title: `خصم ${Number(promo.value)}% على طلبك بالكود ${promo.code}`, subtitle: `اكتب الكود ${promo.code} في خانة «كود الخصم» في السلة قبل الدفع، وينخصم من الإجمالي مباشرة.`, cta_text: 'اطلبها بالخصم', cta_link: buy }] : []),
     { theme: 'studio', art: 'camera', kicker: 'بدون كهرباء · بدون واي فاي', title: 'راقب مكانك من جوالك وأنت في بيتك', subtitle: 'كاميرا على الطاقة الشمسية بشريحة 4G — تركّبها في المزرعة أو الاستراحة وتشتغل من نفسها.', cta_text: 'اطلبها الآن', cta_link: buy },
     { theme: 'studio', art: 'camera', kicker: '★★★★★ تقييم العملاء', title: '«مر عليها مطر وعجاج فوق السنة ولا تأثرت»', subtitle: 'أبو سعد — عميل اشترى الكاميرا. اقرأ بقية تقييمات عملائنا.', cta_text: 'اقرأ التقييمات', cta_link: '/#reviews' },
     { theme: 'studio', art: 'camera', kicker: 'وش تحصل عليه مع الكاميرا', title: 'عدستين، لوح شمسي، وراحة بال', points: ['تشتغل بدون كهرباء ولا تمديدات', 'ما تحتاج واي فاي — شريحة 4G', 'تشوف مكانك من جوالك وين ما كنت', 'عدستان: ثابتة ومتحركة', 'تتحمّل المطر والعجاج', 'نشرح لك التركيب ونبقى معك'], cta_text: 'اطلبها الآن', cta_link: buy },
@@ -27,6 +29,7 @@ export default async function Home() {
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }} />
     <h1 className="sr-only">{s.name} — كاميرا مراقبة بالطاقة الشمسية وشريحة 4G</h1>
     <Hero slides={slides} />
+    {promo && <div className="container-x mt-4 sm:mt-5"><div className="rounded-2xl bg-amber-400 text-ink px-5 py-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-center"><span className="text-lg sm:text-xl font-extrabold">خصم {Number(promo.value)}% على طلبك</span><span className="text-sm sm:text-base font-semibold">استخدم الكود</span><span dir="ltr" className="rounded-xl border-2 border-dashed border-ink bg-white px-4 py-1.5 text-lg font-extrabold tracking-widest">{promo.code}</span><span className="text-sm sm:text-base font-semibold">في السلة قبل الدفع</span></div></div>}
     <PayStrip s={s} />
     <div className="mt-5 sm:mt-7"><Trust s={s} /></div>
     {featured.length > 0 && <Section title="اختيارنا لك" sub="منتجات مميزة ننصحك بها" href="/products"><Grid products={featured} lowStock={s.low_stock} /></Section>}

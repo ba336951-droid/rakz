@@ -17,6 +17,7 @@ export async function generateMetadata({ params }) {
 export default async function ProductPage({ params }) {
   const p = await getProduct(await slugOf(params)); if (!p) notFound();
   const s = publicSettings(await getSettings());
+  const [promo] = await sql`select code, value from coupons where code='SA5' and active and type='percent' and (expires_at is null or expires_at > now())`;
   const [reviews, related] = await Promise.all([
     sql`select name, rating, body, created_at from reviews where product_id=${p.id} and approved order by created_at desc limit 30`,
     listProducts({ cat: p.cat_slug || undefined, exclude: p.id, sort: 'best', limit: 4 }),
@@ -39,6 +40,7 @@ export default async function ProductPage({ params }) {
         <div className="mt-2"><a href="#reviews"><Stars value={p.rating} count={p.reviews} size="w-4 h-4" /></a></div>
         <div className="mt-4"><Price p={p} big /><p className="text-xs text-slate-400 mt-1">السعر شامل ضريبة القيمة المضافة</p></div>
         {p.in_stock && <p className="mt-3 text-sm font-semibold text-emerald-700">✓ متوفر{freeShip && ' · الشحن مجاني'}</p>}
+        {promo && <p className="mt-3 inline-flex flex-wrap items-center gap-2 rounded-xl bg-amber-100 text-amber-900 text-sm font-bold px-3.5 py-2">خصم {Number(promo.value)}% إضافي بالكود <span dir="ltr" className="rounded-md border border-dashed border-amber-700 bg-white px-2 py-0.5 tracking-widest">{promo.code}</span> — اكتبه في السلة</p>}
         {p.slug === 'solar-camera-4g' && <p className="mt-3 text-sm font-semibold text-emerald-700">🔥 تم طلب أكثر من 100 حبة</p>}
         {low && <p className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-amber-50 text-amber-800 text-sm font-semibold px-3 py-1.5"><Clock className="w-4 h-4" />سارع بالطلب — باقي {p.stock} فقط في المخزون</p>}
         <div className="mt-6"><Buy p={light} /></div>
