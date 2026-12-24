@@ -102,6 +102,11 @@ export function FreeShipBar({ cart }) {
   </div>;
 }
 
+export function PromoApply({ code, className = '' }) {
+  const { coupon, cart, setCoupon } = useShop();
+  const on = coupon === code && !cart?.couponError;
+  return <button type="button" onClick={() => setCoupon(code)} disabled={on} className={className}>{on ? '✓ الخصم مفعّل في سلتك' : 'فعّل الخصم بضغطة'}</button>;
+}
 export function CouponBox() {
   const { coupon, setCoupon, cart } = useShop();
   const [v, setV] = useState('');

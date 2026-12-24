@@ -1,3 +1,4 @@
+import { PromoApply } from '@/components/Shop';
 import Link from 'next/link';
 import { sql, getSettings, publicSettings } from '@/lib/db';
 import { listProducts, listCategories } from '@/lib/store';
@@ -29,7 +30,7 @@ export default async function Home() {
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }} />
     <h1 className="sr-only">{s.name} — كاميرا مراقبة بالطاقة الشمسية وشريحة 4G</h1>
     <Hero slides={slides} />
-    {promo && <div className="container-x mt-4 sm:mt-5"><div className="rounded-2xl bg-amber-400 text-ink px-5 py-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-center"><span className="text-lg sm:text-xl font-extrabold">خصم {Number(promo.value)}% على طلبك</span><span className="text-sm sm:text-base font-semibold">استخدم الكود</span><span dir="ltr" className="rounded-xl border-2 border-dashed border-ink bg-white px-4 py-1.5 text-lg font-extrabold tracking-widest">{promo.code}</span><span className="text-sm sm:text-base font-semibold">في السلة قبل الدفع</span></div></div>}
+    {promo && <div className="container-x mt-4 sm:mt-5"><div className="rounded-2xl bg-amber-400 text-ink px-5 py-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-center"><span className="text-lg sm:text-xl font-extrabold">خصم {Number(promo.value)}% على طلبك</span><span className="text-sm sm:text-base font-semibold">استخدم الكود</span><span dir="ltr" className="rounded-xl border-2 border-dashed border-ink bg-white px-4 py-1.5 text-lg font-extrabold tracking-widest">{promo.code}</span><span className="text-sm sm:text-base font-semibold">في السلة قبل الدفع</span><PromoApply code={promo.code} className="rounded-xl bg-ink text-white px-4 py-2 text-sm font-bold disabled:opacity-80" /></div></div>}
     <PayStrip s={s} />
     <div className="mt-5 sm:mt-7"><Trust s={s} /></div>
     {featured.length > 0 && <Section title="اختيارنا لك" sub="منتجات مميزة ننصحك بها" href="/products"><Grid products={featured} lowStock={s.low_stock} /></Section>}
