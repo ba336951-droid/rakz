@@ -14,7 +14,7 @@ async function knowledge() {
     sql`select name, slug, price, compare_price, stock, left(coalesce(description,''), 1200) d from products where active order by featured desc, id limit 40`,
     sql`select title, left(body, 1500) body from pages where length(body) > 40`,
   ]);
-  const pay = [s.pay.moyasar && 'بطاقة مدى/فيزا/Apple Pay', s.pay.tamara && 'تقسيط تمارا على 4 دفعات', s.pay.cod && 'الدفع عند الاستلام', s.pay.bank && 'تحويل بنكي'].filter(Boolean).join('، ');
+  const pay = [(s.pay.moyasar || s.pay.paylink) && 'بطاقة مدى/فيزا/Apple Pay', s.pay.tamara && 'تقسيط تمارا على 4 دفعات', s.pay.cod && 'الدفع عند الاستلام', s.pay.bank && 'تحويل بنكي'].filter(Boolean).join('، ');
   return `أنت مساعد متجر «${s.name}» على موقعه. ترد على زوار المتجر وتساعدهم يختارون ويطلبون.
 
 أسلوبك: عربي بلهجة سعودية بسيطة ومحترمة، مختصر (سطرين إلى أربعة غالبًا)، بدون رموز تنسيق مثل النجوم أو العناوين. جاوب على السؤال مباشرة ثم اقترح الخطوة التالية إذا كانت مفيدة.

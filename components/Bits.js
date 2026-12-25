@@ -52,7 +52,8 @@ export function Trust({ s }) {
   return <div className="container-x"><div className="grid grid-cols-2 lg:grid-cols-4 gap-3">{items.map(([Ic, t, d], i) => <div key={i} className="card flex items-center gap-3 p-3.5 sm:p-4"><span className="w-11 h-11 shrink-0 rounded-xl bg-brand-soft text-brand grid place-items-center"><Ic className="w-5 h-5" /></span><div className="min-w-0"><div className="font-bold text-sm">{t}</div><div className="text-xs text-slate-500 truncate">{d}</div></div></div>)}</div></div>;
 }
 export function PayStrip({ s }) {
-  const m = [s.pay.moyasar && 'مدى', s.pay.moyasar && 'Apple Pay', s.pay.tamara && 'تمارا', s.pay.tabby && 'تابي'].filter(Boolean);
+  const card = s.pay.moyasar || s.pay.paylink;
+  const m = [card && 'مدى', card && 'Apple Pay', s.pay.tamara && 'تمارا', s.pay.tabby && 'تابي'].filter(Boolean);
   if (!m.length) return null;
   return <div className="container-x mt-4 sm:mt-5"><div className="card px-4 py-3 flex flex-wrap items-center justify-center gap-2 text-sm"><span className="font-bold ml-1">ادفع بالطريقة اللي تناسبك:</span>{m.map(x => <span key={x} className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 font-semibold" dir="auto">{x}</span>)}</div></div>;
 }

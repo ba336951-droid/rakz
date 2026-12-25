@@ -25,6 +25,9 @@ export function Settings({ tab, onSaved }) {
     {T('low_stock', 'تنبيه «باقي X فقط» عند مخزون أقل من', { type: 'number', ltr: true })}
   </div>{save}</Card>;
   if (tab === 'payment') return <div className="space-y-4">
+    <Card title="بيلينك — مدى / فيزا / ماستركارد / Apple Pay"><p className="text-sm text-slate-500 mb-3 leading-7">من لوحة بيلينك my.paylink.sa: الإعدادات ← مفاتيح الربط API، انسخ <b>API ID</b> و<b>Secret Key</b> والصقهما هنا واحفظ. بعد الحفظ تظهر طريقة الدفع للعملاء تلقائيًا. فعّل «وضع التجربة» فقط إذا كانت المفاتيح من بيئة التجربة.</p>
+      <div className="grid sm:grid-cols-2 gap-4">{T('paylink_id', 'API ID', { ltr: true, ph: 'APP_ID_...' })}{T('paylink_sk', 'المفتاح السري Secret Key', { ltr: true })}<div><Toggle label="وضع التجربة (Sandbox)" checked={s.paylink_test} onChange={set('paylink_test')} /></div></div>
+      <p className="text-sm text-slate-500 mt-3 leading-7">في لوحة بيلينك ← الإعدادات ← Webhook، ضع هذا الرابط حتى يتأكد الطلب حتى لو أغلق العميل الصفحة بعد الدفع:<br /><b dir="ltr" className="break-all">{typeof location !== 'undefined' ? location.origin : ''}/api/pay/paylink</b></p></Card>
     <Card title="ميسر — مدى / فيزا / ماستركارد / Apple Pay"><p className="text-sm text-slate-500 mb-3 leading-7">من لوحة ميسر: الإعدادات ← مفاتيح API، انسخ <b>المفتاح العام Publishable Key</b> (زر النسخ جنبه) والصقه هنا واحفظ. ما تحتاج المفتاح السري ولا عناوين IP. بعد الحفظ تظهر طريقة الدفع للعملاء تلقائيًا.</p>
       <div className="grid sm:grid-cols-2 gap-4">{T('moyasar_pk', 'المفتاح العام Publishable Key', { ltr: true, ph: 'pk_live_...' })}</div><MoyasarHook /></Card>
     <Card title="تمارا — قسّطها على 4 دفعات"><p className="text-sm text-slate-500 mb-3 leading-7">بعد قبول متجرك في tamara.co يرسلون لك API Token. الصقه هنا. فعّل «وضع التجربة» فقط إذا كان المفتاح من بيئة Sandbox.</p>

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { api, useLoad, money, dt, ago, dur, waLink, Modal, Field, Card, Empty, Badge, Table, Td, Bars, Save, Area, Icon } from './ui';
 
 export const ST = { awaiting_payment: ['بانتظار الدفع', 'slate'], new: ['جديد', 'blue'], processing: ['قيد التجهيز', 'amber'], shipped: ['تم الشحن', 'violet'], delivered: ['تم التوصيل', 'green'], cancelled: ['ملغي', 'red'], returned: ['مسترجع', 'red'] };
-const PM = { moyasar: 'مدى / Apple Pay', tamara: 'تمارا', tabby: 'تابي', cod: 'عند الاستلام', bank: 'تحويل بنكي' };
+const PM = { paylink: 'مدى / Apple Pay (بيلينك)', moyasar: 'مدى / Apple Pay', tamara: 'تمارا', tabby: 'تابي', cod: 'عند الاستلام', bank: 'تحويل بنكي' };
 const EV = { pageview: ['تصفّح', '👁'], product_view: ['شاهد منتجًا', '🛍'], add_to_cart: ['أضاف للسلة', '➕'], remove_from_cart: ['حذف من السلة', '➖'], checkout_start: ['بدأ إتمام الطلب', '💳'], purchase: ['اشترى', '✅'], search: ['بحث', '🔎'], coupon: ['استخدم كوبون', '🏷'], leave: ['غادر المتجر', '🚪'], whatsapp: ['ضغط واتساب', '💬'], lead: ['سجّل رقمه', '📱'] };
 const srcOf = v => v.utm?.utm_source || (v.referrer ? v.referrer.replace(/^https?:\/\/(www\.)?/, '').split('/')[0] : 'مباشر');
 const pct = (a, b) => (b ? ((a / b) * 100).toFixed(1) + '%' : '—');
