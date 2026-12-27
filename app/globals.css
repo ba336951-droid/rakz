@@ -35,3 +35,8 @@ body { background: #fafafa; color: var(--color-ink); }
 .marquee-wrap:hover .marquee-track, .marquee-wrap:focus-within .marquee-track { animation-play-state: paused; }
 @keyframes marquee-ltr { from { transform: translateX(-50%); } to { transform: translateX(0); } }
 @media (prefers-reduced-motion: reduce) { .marquee { overflow-x: auto; -webkit-mask-image: none; mask-image: none; } .marquee-track { animation: none; } .marquee-track > [aria-hidden="true"] { display: none; } }
+
+.ann { overflow: hidden; }
+.ann-track { display: flex; width: max-content; animation: marquee-ltr 40s linear infinite; will-change: transform; }
+.ann:hover .ann-track { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .ann-track { width: 100%; justify-content: center; animation: none; } .ann-track > [aria-hidden="true"], .ann-track span[aria-hidden="true"] { display: none; } }

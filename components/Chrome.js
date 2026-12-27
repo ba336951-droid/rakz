@@ -15,6 +15,21 @@ export function Logo({ s, className = '' }) {
       : <><span className="w-9 h-9 rounded-xl bg-brand text-white grid place-items-center text-lg">{[...s.name][0]}</span><span className="text-xl">{s.name}</span></>}
   </Link>;
 }
+// شريط الإعلان المتحرك: النص يتكرر في نصفين متطابقين حتى تكون الحركة متصلة بلا قفزة.
+function Announcement({ text }) {
+  const t = String(text || '').trim();
+  if (!t) return null;
+  const n = Math.min(40, Math.max(4, Math.ceil(520 / (t.length + 8))));
+  const seconds = Math.round(n * (t.length * 7.5 + 60) / 55);
+  const half = hidden => <div className="flex shrink-0" aria-hidden={hidden || undefined}>
+    {Array.from({ length: n }, (_, i) => <span key={i} dir="rtl" aria-hidden={!hidden && i > 0 ? true : undefined} className="flex items-center whitespace-nowrap">
+      <span className="px-5">{t}</span><span className="text-accent text-[10px]" aria-hidden="true">◆</span>
+    </span>)}
+  </div>;
+  return <div className="ann bg-brand text-white text-sm font-medium py-2" dir="ltr" role="note">
+    <div className="ann-track" style={{ animationDuration: `${seconds}s` }}>{half(false)}{half(true)}</div>
+  </div>;
+}
 export function Header({ categories }) {
   const { settings: s, track } = useShop();
   const pathname = usePathname(); const router = useRouter();
@@ -23,7 +38,7 @@ export function Header({ categories }) {
   const go = e => { e.preventDefault(); if (!q.trim()) return; track('search', { q: q.trim() }); setMenu(false); router.push(`/products?q=${encodeURIComponent(q.trim())}`); };
   const SearchBox = ({ cls }) => <form onSubmit={go} role="search" className={`relative ${cls}`}><input value={q} onChange={e => setQ(e.target.value)} placeholder="ابحث عن منتج..." aria-label="بحث" className="input !rounded-full !py-2.5 !pr-11 !bg-slate-50" /><Search className="w-5 h-5 absolute right-4 top-1/2 -translate-y-1/2 text-slate-400" /></form>;
   return <>
-    {s.announcement && <div className="bg-brand text-white text-center text-sm py-2 px-4 font-medium">{s.announcement}</div>}
+    <Announcement text={s.announcement} />
     <header className="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-slate-100">
       <div className="container-x flex items-center gap-3 h-16">
         <button className="md:hidden p-2 -mr-2" onClick={() => setMenu(true)} aria-label="القائمة"><Menu className="w-6 h-6" /></button>
