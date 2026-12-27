@@ -74,6 +74,26 @@ export function Overview({ go }) {
   </div>;
 }
 
+// Torod: show each carrier's price for this order, then ship with the one the owner picks. Nothing is charged until the confirm button.
+function Torod({ o, reload }) {
+  const [rates, setRates] = useState(null); const [pick, setPick] = useState(null); const [busy, setBusy] = useState(''); const [err, setErr] = useState('');
+  const run = (k, fn) => async () => { setBusy(k); setErr(''); try { await fn(); } catch (e) { setErr(e.message); } setBusy(''); };
+  const link = u => typeof u === 'string' && u.startsWith('https://');
+  if (o.tracking_no || o.label_url) return <div className="mt-4 rounded-xl bg-slate-50 border border-slate-200 p-3 text-sm flex flex-wrap items-center gap-2"><b>طرود</b>
+    <span className="text-slate-500">{o.tracking_no ? 'تم إنشاء الشحنة.' : 'تم إرسال الطلب لطرود، ورقم الشحنة يصل تلقائيًا.'}</span>
+    {link(o.label_url) && <a className="btn btn-ghost !py-1.5 text-sm" href={o.label_url} target="_blank" rel="noreferrer">طباعة البوليصة</a>}
+    {link(o.track_url) && <a className="btn btn-ghost !py-1.5 text-sm" href={o.track_url} target="_blank" rel="noreferrer">صفحة التتبع</a>}</div>;
+  if (['awaiting_payment', 'cancelled', 'returned'].includes(o.status)) return null;
+  return <div className="mt-4 rounded-xl bg-slate-50 border border-slate-200 p-3 text-sm">
+    <div className="flex flex-wrap items-center justify-between gap-2"><span><b>الشحن عبر طرود</b> <span className="text-slate-500">— اعرض الأسعار واختر شركة الشحن. لا يُخصم شيء قبل التأكيد.</span></span>
+      <button type="button" className="btn btn-ghost !py-1.5 text-sm" disabled={!!busy} onClick={run('rates', async () => { setPick(null); setRates((await api(`ship/${o.id}/rates`, { method: 'POST', body: {} })).rates); })}>{busy === 'rates' ? 'جارٍ جلب الأسعار...' : rates ? 'تحديث الأسعار' : 'أسعار الشحن'}</button></div>
+    {rates && !rates.length && <p className="mt-2 text-slate-500">لم ترجع طرود شركات شحن لهذا العنوان. تأكد من عنوان العميل ومن عنوان الاستلام في لوحة طرود.</p>}
+    {rates && rates.length > 0 && <div className="mt-2 divide-y divide-slate-200">{rates.map(r => <label key={r.id + '-' + r.is_own} className="flex items-center justify-between gap-3 py-2 cursor-pointer">
+      <span className="flex items-center gap-2"><input type="radio" name={'torod' + o.id} checked={pick === r} onChange={() => setPick(r)} /><span className="font-semibold">{r.name}</span>{r.days && <span className="text-slate-400">{r.days}</span>}</span><b className="whitespace-nowrap">{money(r.price)}</b></label>)}</div>}
+    {pick && <button type="button" className="btn btn-brand mt-2 !py-2 text-sm" disabled={!!busy} onClick={run('go', async () => { await api(`ship/${o.id}/go`, { method: 'POST', body: { id: pick.id, is_own: pick.is_own, name: pick.name } }); reload(); })}>{busy === 'go' ? 'جارٍ إنشاء الشحنة...' : `تأكيد الشحن مع ${pick.name} — ${money(pick.price)} من محفظة طرود`}</button>}
+    {err && <p className="mt-2 text-rose-600">{err}</p>}
+  </div>;
+}
 function OrderModal({ o, onClose, reload }) {
   const [f, setF] = useState({ status: o.status, tracking_no: o.tracking_no || '', carrier: o.carrier || '', pay_status: o.pay_status });
   const msg = { processing: `مرحبًا ${o.name}، طلبك رقم ${o.no} قيد التجهيز الآن.`, shipped: `مرحبًا ${o.name}، تم شحن طلبك رقم ${o.no}${f.tracking_no ? ` — رقم الشحنة: ${f.tracking_no}${f.carrier ? ` (${f.carrier})` : ''}` : ''}.`, delivered: `مرحبًا ${o.name}، نتمنى أن طلبك رقم ${o.no} نال رضاك. يسعدنا تقييمك للمنتج.` }[f.status] || `مرحبًا ${o.name}، بخصوص طلبك رقم ${o.no}:`;
@@ -92,6 +112,7 @@ function OrderModal({ o, onClose, reload }) {
       <Field label="شركة الشحن"><input className="input" value={f.carrier} onChange={e => setF({ ...f, carrier: e.target.value })} placeholder="سمسا، أرامكس..." /></Field>
       <Field label="رقم الشحنة"><input className="input" dir="ltr" value={f.tracking_no} onChange={e => setF({ ...f, tracking_no: e.target.value })} /></Field>
     </div>
+    <Torod o={o} reload={reload} />
     <Save className="mt-4" onSave={async () => { await api('orders/' + o.id, { method: 'PATCH', body: f }); reload(); }} label="حفظ التغييرات" />
   </Modal>;
 }

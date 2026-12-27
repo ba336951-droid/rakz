@@ -35,7 +35,7 @@ export default async function OrderPage({ params, searchParams }) {
       {i > 0 && <span className={`absolute top-4 right-1/2 w-full h-0.5 ${i <= step ? 'bg-brand' : 'bg-slate-200'}`} />}
       <span className={`relative mx-auto w-8 h-8 rounded-full grid place-items-center text-sm font-bold ${i <= step ? 'bg-brand text-white' : 'bg-slate-200 text-slate-500'}`}>{i < step ? <Check className="w-4 h-4" /> : i + 1}</span>
       <div className={`mt-2 text-xs sm:text-sm ${i <= step ? 'font-bold' : 'text-slate-400'}`}>{STATUS[k]}</div></li>)}</ol>
-      {o.tracking_no && <p className="mt-5 text-center text-sm rounded-xl bg-brand-soft py-3">رقم الشحنة{o.carrier && ` (${o.carrier})`}: <b dir="ltr">{o.tracking_no}</b></p>}
+      {o.tracking_no && <p className="mt-5 text-center text-sm rounded-xl bg-brand-soft py-3">رقم الشحنة{o.carrier && ` (${o.carrier})`}: <b dir="ltr">{o.tracking_no}</b>{String(o.track_url || '').startsWith('https://') && <> — <a className="underline font-semibold" href={o.track_url} target="_blank" rel="noreferrer">تتبّع الشحنة</a></>}</p>}
     </div>}
     <div className="card p-6 mt-4">
       <h2 className="font-bold mb-3">تفاصيل الطلب</h2>

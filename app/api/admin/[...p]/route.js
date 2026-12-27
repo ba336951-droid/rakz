@@ -4,7 +4,8 @@ import { sql, ready, getSettings, saveSettings, DEFAULTS, SECRET_KEYS, slugify, 
 import { getAdmin, setAdminCookie, adminCount, hashPass, checkPass, limited, ipOf } from '@/lib/auth';
 import { restock, STATUS } from '@/lib/store';
 import { tamaraCapture, moyasarHookToken } from '@/lib/pay';
-import { json, bad, body, str } from '@/lib/http';
+import { torodBalance, torodCreate, torodRates, torodShip } from '@/lib/ship';
+import { json, bad, body, str, baseUrl } from '@/lib/http';
 import { mailReady, sendCode, checkCode, maskMail } from '@/lib/mail';
 const okMail = e => /^\S+@\S+\.\S+$/.test(e);
 
@@ -224,6 +225,43 @@ async function handle(req, ctx) {
       const [r] = await sql`update orders set ${sql(up)} where id=${id} returning *`;
       if (up.status === 'shipped' && r.pay_method === 'tamara' && r.pay_ref) tamaraCapture(r.pay_ref, r).catch(() => {});
       return json(r);
+    }
+  }
+  // Torod shipping. Seeing prices creates the order in Torod and costs nothing; only "go" ships it and charges the Torod wallet.
+  if (a === 'ship') {
+    try {
+      if (route === 'GET ship' && b === 'test') return json({ ok: true, balance: await torodBalance() });
+      if (method !== 'POST') return bad('غير موجود', 404);
+      const id = parseInt(b), step = p[2];
+      const [o] = await sql`select * from orders where id=${id}`; if (!o) return bad('غير موجود', 404);
+      if (['awaiting_payment', 'cancelled', 'returned'].includes(o.status)) return bad('هذا الطلب غير جاهز للشحن');
+      if (o.tracking_no || o.label_url) return bad('هذا الطلب له شحنة مسبقًا');
+      if (step === 'rates') {
+        let tid = o.torod_order;
+        if (!tid) { tid = await torodCreate(o, new URL(baseUrl(req)).hostname); await sql`update orders set torod_order=${tid} where id=${id}`; }
+        return json({ rates: await torodRates(tid) });
+      }
+      if (step === 'go') {
+        const d = await body(req), cid = str(d.id, 40);
+        if (!o.torod_order || !cid) return bad('اعرض أسعار الشحن أولًا');
+        // Claim the order before calling Torod, so two clicks can never buy two labels.
+        const [claim] = await sql`update orders set label_url='pending' where id=${id} and tracking_no is null and label_url is null returning id`;
+        if (!claim) return bad('جارٍ شحن هذا الطلب');
+        let sh;
+        try { sh = await torodShip(o.torod_order, cid, d.is_own); } catch (e) { await sql`update orders set label_url=null where id=${id} and label_url='pending'`; throw e; }
+        const up = { updated_at: new Date(), carrier: str(sh.carrier || d.name, 40) || o.carrier, label_url: sh.label || 'pending' };
+        if (sh.tracking) up.tracking_no = sh.tracking.slice(0, 60);
+        if (sh.track) up.track_url = sh.track;
+        if (['new', 'processing'].includes(o.status)) up.status = 'shipped';
+        const [r] = await sql`update orders set ${sql(up)} where id=${id} returning *`;
+        if (up.status === 'shipped' && r.pay_method === 'tamara' && r.pay_ref) tamaraCapture(r.pay_ref, r).catch(() => {});
+        return json({ order: r, note: sh.tracking ? '' : 'تم الشحن في طرود لكن رقم الشحنة لم يصل بعد. سيظهر تلقائيًا، أو انسخه من لوحة طرود.' });
+      }
+      return bad('غير موجود', 404);
+    } catch (e) {
+      if (!String(e.message).startsWith('TOROD')) throw e;
+      console.error('torod', e.message);
+      return bad('طرود: ' + String(e.message).replace(/^TOROD \d+: /, ''), 502);
     }
   }
   if (a === 'customers') {

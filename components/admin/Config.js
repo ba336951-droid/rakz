@@ -23,7 +23,14 @@ export function Settings({ tab, onSaved }) {
     {T('shipping_fee', 'رسوم الشحن (ر.س)', { type: 'number', ltr: true })}{T('free_shipping_min', 'شحن مجاني للطلبات فوق (ر.س)', { type: 'number', ltr: true, hint: 'ضعه أعلى قليلًا من متوسط قيمة طلبك ليرفع العميل سلته. صفر = بدون شحن مجاني.' })}
     {T('delivery_days', 'مدة التوصيل (أيام)', { ltr: true, ph: '2-5' })}{T('vat_rate', 'نسبة الضريبة %', { type: 'number', ltr: true, hint: 'الأسعار المعروضة شاملة للضريبة' })}
     {T('low_stock', 'تنبيه «باقي X فقط» عند مخزون أقل من', { type: 'number', ltr: true })}
-  </div>{save}</Card>;
+  </div>
+    <h3 className="font-bold mt-7 mb-2">طرود — ربط شركات الشحن</h3>
+    <p className="text-sm text-slate-500 mb-3 leading-7">من لوحة طرود: الإعدادات ← ربط المتجر ← الواجهة البرمجية والمطورون، انسخ <b>Client ID</b> و<b>Client Secret</b> والصقهما هنا واحفظ. بعدها يظهر في كل طلب زر «أسعار الشحن»: تختار شركة الشحن وسعرها، وتُخصم من محفظة طرود عند التأكيد فقط. فعّل «وضع التجربة» فقط إذا كانت المفاتيح من بيئة الاختبار.</p>
+    <div className="grid sm:grid-cols-2 gap-4">{T('torod_id', 'Client ID', { ltr: true })}{T('torod_sk', 'Client Secret', { ltr: true })}
+      {T('torod_warehouse', 'رمز المستودع في طرود', { ltr: true, ph: 'TW1', hint: 'نفس «رمز الفرع أو المستودع» الذي كتبته في عنوان الاستلام بطرود' })}{T('torod_weight', 'وزن كرتون المنتج الواحد (كجم)', { type: 'number', ltr: true, hint: 'يُضرب في عدد القطع ليحسب وزن الشحنة' })}
+      <div><Toggle label="وضع التجربة (Sandbox)" checked={s.torod_test} onChange={set('torod_test')} /></div><TorodTest /></div>
+    <p className="text-sm text-slate-500 mt-3 leading-7">ضع هذا الرابط في تطبيقك بلوحة طرود كرابط إشعارات (Webhook)، حتى تتحدث حالة الطلب تلقائيًا عند الشحن والتوصيل:<br /><b dir="ltr" className="break-all">{typeof location !== 'undefined' ? location.origin : ''}/api/ship/torod</b></p>
+  {save}</Card>;
   if (tab === 'payment') return <div className="space-y-4">
     <Card title="بيلينك — مدى / فيزا / ماستركارد / Apple Pay"><p className="text-sm text-slate-500 mb-3 leading-7">من لوحة بيلينك my.paylink.sa: الإعدادات ← مفاتيح الربط API، انسخ <b>API ID</b> و<b>Secret Key</b> والصقهما هنا واحفظ. بعد الحفظ تظهر طريقة الدفع للعملاء تلقائيًا. فعّل «وضع التجربة» فقط إذا كانت المفاتيح من بيئة التجربة.</p>
       <div className="grid sm:grid-cols-2 gap-4">{T('paylink_id', 'API ID', { ltr: true, ph: 'APP_ID_...' })}{T('paylink_sk', 'المفتاح السري Secret Key', { ltr: true })}<div><Toggle label="وضع التجربة (Sandbox)" checked={s.paylink_test} onChange={set('paylink_test')} /></div></div>
@@ -43,6 +50,11 @@ export function Settings({ tab, onSaved }) {
     <div className="grid sm:grid-cols-2 gap-4"><div className="sm:col-span-2"><Toggle label="تفعيل النافذة" checked={s.popup} onChange={set('popup')} /></div>{T('popup_title', 'العنوان')}{T('popup_coupon', 'كود الخصم الممنوح', { ltr: true, hint: 'أنشئ الكوبون أولًا من «الكوبونات» ثم اكتب كوده هنا' })}{T('popup_text', 'النص', { wide: true })}
       <div className="sm:col-span-2"><Toggle label="نشر التقييمات تلقائيًا بدون مراجعة" checked={s.reviews_auto} onChange={set('reviews_auto')} /></div></div>{save}</Card>;
   return null;
+}
+// Checks the saved Torod keys by asking Torod for the wallet balance. Save the keys first.
+function TorodTest() {
+  const [m, setM] = useState(null); const [busy, setBusy] = useState(false);
+  return <div className="text-sm"><button type="button" className="btn btn-ghost !py-2 text-sm" disabled={busy} onClick={async () => { setBusy(true); setM(null); try { const j = await api('ship/test'); setM(['text-emerald-700', `الاتصال يعمل${j.balance != null ? ` — رصيد المحفظة: ${j.balance}` : ''}`]); } catch (e) { setM(['text-rose-600', e.message]); } setBusy(false); }}>{busy ? 'جارٍ الاختبار...' : 'اختبار الاتصال بعد الحفظ'}</button>{m && <p className={`mt-1.5 ${m[0]}`}>{m[1]}</p>}</div>;
 }
 export function Pages() {
   const [rows, reload] = useLoad('pages'); const [cur, setCur] = useState(null);
