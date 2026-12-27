@@ -30,7 +30,26 @@ function Announcement({ text }) {
     <div className="ann-track" style={{ animationDuration: `${seconds}s` }}>{half(false)}{half(true)}</div>
   </div>;
 }
-export function Header({ categories }) {
+// شريط الخصم المتحرك أعلى المتجر: الضغط عليه يفعّل الكود في السلة.
+function PromoStrip({ promo }) {
+  const { coupon, cart, setCoupon } = useShop();
+  const on = coupon === promo.code && !cart?.couponError;
+  const pct = Number(promo.value);
+  const n = 8;
+  const half = hidden => <span className="flex shrink-0" aria-hidden={hidden || undefined}>
+    {Array.from({ length: n }, (_, i) => <span key={i} dir="rtl" aria-hidden={!hidden && i > 0 ? true : undefined} className="flex items-center gap-2.5 whitespace-nowrap px-5">
+      <span className="font-extrabold">خصم {pct}% على طلبك</span>
+      <span>استخدم الكود</span>
+      <span dir="ltr" className="rounded-lg border-2 border-dashed border-ink bg-white px-2.5 py-0.5 font-extrabold tracking-widest">{promo.code}</span>
+      <span>في السلة قبل الدفع</span>
+      <span className="rounded-lg bg-ink text-white px-2.5 py-1 text-xs font-bold">{on ? '✓ الخصم مفعّل في سلتك' : 'اضغط لتفعيل الخصم'}</span>
+    </span>)}
+  </span>;
+  return <button type="button" onClick={() => { if (!on) setCoupon(promo.code); }} className="ann block w-full bg-amber-400 text-ink text-sm font-semibold py-2 cursor-pointer" dir="ltr">
+    <span className="ann-track" style={{ animationDuration: '70s' }}>{half(false)}{half(true)}</span>
+  </button>;
+}
+export function Header({ categories, promo }) {
   const { settings: s, track } = useShop();
   const pathname = usePathname(); const router = useRouter();
   const [menu, setMenu] = useState(false); const [q, setQ] = useState('');
@@ -38,7 +57,7 @@ export function Header({ categories }) {
   const go = e => { e.preventDefault(); if (!q.trim()) return; track('search', { q: q.trim() }); setMenu(false); router.push(`/products?q=${encodeURIComponent(q.trim())}`); };
   const SearchBox = ({ cls }) => <form onSubmit={go} role="search" className={`relative ${cls}`}><input value={q} onChange={e => setQ(e.target.value)} placeholder="ابحث عن منتج..." aria-label="بحث" className="input !rounded-full !py-2.5 !pr-11 !bg-slate-50" /><Search className="w-5 h-5 absolute right-4 top-1/2 -translate-y-1/2 text-slate-400" /></form>;
   return <>
-    <Announcement text={s.announcement} />
+    {promo ? <PromoStrip promo={promo} /> : <Announcement text={s.announcement} />}
     <header className="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-slate-100">
       <div className="container-x flex items-center gap-3 h-16">
         <button className="md:hidden p-2 -mr-2" onClick={() => setMenu(true)} aria-label="القائمة"><Menu className="w-6 h-6" /></button>

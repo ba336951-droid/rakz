@@ -1,4 +1,3 @@
-import { PromoApply } from '@/components/Shop';
 import Link from 'next/link';
 import { sql, getSettings, publicSettings } from '@/lib/db';
 import { listProducts, listCategories } from '@/lib/store';
@@ -30,9 +29,6 @@ export default async function Home() {
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }} />
     <h1 className="sr-only">{s.name} — كاميرا مراقبة بالطاقة الشمسية وشريحة 4G</h1>
     <Hero slides={slides} />
-    {promo && <div className="container-x mt-4 sm:mt-5"><div className="rounded-2xl bg-amber-400 text-ink px-5 py-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-center"><span className="text-lg sm:text-xl font-extrabold">خصم {Number(promo.value)}% على طلبك</span><span className="text-sm sm:text-base font-semibold">استخدم الكود</span><span dir="ltr" className="rounded-xl border-2 border-dashed border-ink bg-white px-4 py-1.5 text-lg font-extrabold tracking-widest">{promo.code}</span><span className="text-sm sm:text-base font-semibold">في السلة قبل الدفع</span><PromoApply code={promo.code} className="rounded-xl bg-ink text-white px-4 py-2 text-sm font-bold disabled:opacity-80" /></div></div>}
-    <PayStrip s={s} />
-    <div className="mt-5 sm:mt-7"><Trust s={s} /></div>
     {featured.length > 0 && <Section title="اختيارنا لك" sub="منتجات مميزة ننصحك بها" href="/products"><Grid products={featured} lowStock={s.low_stock} /></Section>}
     <AppPreview href={buy} />
     <Testimonials />
@@ -50,5 +46,7 @@ export default async function Home() {
     {reviews.length > 0 && <Section title="تقييمات المنتجات" sub="تقييمات حقيقية من مشترين">
       <div className="grid md:grid-cols-3 gap-4">{reviews.map((r, i) => <figure key={i} className="card p-5"><div className="flex">{[1, 2, 3, 4, 5].map(n => <Star key={n} on={n <= r.rating} />)}</div><blockquote className="mt-3 text-slate-700 leading-7 line-clamp-4">{r.body}</blockquote><figcaption className="mt-3 text-sm"><b>{r.name}</b> <span className="text-slate-400">— <Link href={`/p/${r.slug}`} className="hover:text-brand">{r.product}</Link></span></figcaption></figure>)}</div>
     </Section>}
+    <div className="mt-8 sm:mt-10"><PayStrip s={s} /></div>
+    <div className="mt-4 sm:mt-5 mb-10 sm:mb-12"><Trust s={s} /></div>
   </>;
 }
