@@ -46,7 +46,7 @@ function PromoStrip({ promo }) {
     </span>)}
   </span>;
   return <button type="button" onClick={() => { if (!on) setCoupon(promo.code); }} className="ann block w-full bg-amber-400 text-ink text-sm font-semibold py-2 cursor-pointer" dir="ltr">
-    <span className="ann-track" style={{ animationDuration: '70s' }}>{half(false)}{half(true)}</span>
+    <span className="ann-track" style={{ animationDuration: '90s' }}>{half(false)}{half(true)}</span>
   </button>;
 }
 export function Header({ categories, promo }) {
