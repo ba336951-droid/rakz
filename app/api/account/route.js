@@ -21,6 +21,25 @@ export async function POST(req) {
   const phone = normPhone(b.phone), pass = String(b.password || '');
   const email = str(b.email, 120).toLowerCase();
   if (email && !/^\S+@\S+\.\S+$/.test(email)) return bad('البريد الإلكتروني غير صحيح');
+  // Forgotten password: a 6-digit code mailed to the customer's own address, then a new password set with it.
+  if (act === 'forgot') {
+    if (!email) return bad('اكتب بريدك الإلكتروني');
+    if (!mailReady()) return bad('استعادة كلمة المرور بالبريد غير متاحة الآن، تواصل معنا', 503);
+    if (limited('cusrst:' + email, 3, 600000)) return bad('طلبت رموزًا كثيرة، حاول بعد 10 دقائق', 429);
+    const [c] = await sql`select id, name, email from customers where lower(email)=${email} and pass is not null order by id limit 1`;
+    if (c) { try { await sendCode('cusrst', String(c.id), c.email, { name: c.name }); } catch (e) { console.error('customer reset mail failed', e.message); return bad('تعذّر إرسال الرمز إلى بريدك، حاول مرة أخرى', 502); } }
+    return json({ reset: true, to: maskMail(email) });
+  }
+  if (act === 'reset') {
+    if (!email) return bad('اكتب بريدك الإلكتروني');
+    if (pass.length < 8 || pass.length > 100) return bad('كلمة المرور الجديدة 8 أحرف على الأقل');
+    if (limited('accp:' + email, 8, 900000)) return bad('محاولات كثيرة لهذا الحساب، حاول بعد ربع ساعة', 429);
+    const [c] = await sql`select id from customers where lower(email)=${email} and pass is not null order by id limit 1`;
+    if (!c || !(await checkCode('cusrst', String(c.id), str(b.code, 10)))) return bad('الرمز غير صحيح أو انتهت مدته');
+    await sql`update customers set pass=${hashPass(pass)}, email_verified=true, last_seen=now() where id=${c.id}`;
+    await setCustomerCookie(c.id);
+    return json({ ok: true });
+  }
   if (!phone && act !== 'login') return bad('رقم الجوال غير صحيح — مثال: 05XXXXXXXX');
   if (act === 'verify') {
     const d = await checkCode('cus', phone, str(b.code, 10));
