@@ -276,9 +276,17 @@ async function handle(req, ctx) {
       return json({ customer: c, orders: await sql`select id, no, total, status, pay_method, created_at, items from orders where customer_id=${c.id} order by id desc`,
         visits: await sql`select id, first_seen, last_seen, pages, device, referrer, utm from visitors where customer_id=${c.id} order by last_seen desc limit 20` });
     }
+    // Deleting a customer removes the account and login only: their orders stay (customer_id is set null by the FK).
+    if (b && method === 'DELETE') {
+      const id = parseInt(b); const [c] = await sql`select id, phone from customers where id=${id}`; if (!c) return bad('غير موجود', 404);
+      await sql`update visitors set customer_id=null where customer_id=${id}`;
+      await sql`delete from codes where (kind='cus' and ref=${c.phone}) or (kind='cusrst' and ref=${String(id)})`;
+      await sql`delete from customers where id=${id}`;
+      return json({ ok: true });
+    }
     if (b && method === 'PATCH') { const d = await body(req); await sql`update customers set notes=${str(d.notes, 1000)} where id=${parseInt(b)}`; return json({ ok: true }); }
     const s = str(q.get('q'), 60);
-    return json(await sql`select * from customers ${s ? sql`where name ilike ${'%' + s + '%'} or phone ilike ${'%' + s + '%'}` : sql``} order by last_seen desc limit 500`);
+    return json(await sql`select * from customers ${s ? sql`where name ilike ${'%' + s + '%'} or phone ilike ${'%' + s + '%'} or email ilike ${'%' + s + '%'}` : sql``} order by last_seen desc limit 500`);
   }
   if (route === 'GET carts') return json(await sql`select c.*, v.device, v.city vcity, v.utm, v.referrer from carts c left join visitors v on v.id=c.visitor_id
     where not c.recovered and c.updated_at < now() - interval '30 minutes' and c.updated_at > now() - interval '30 days' order by c.reached_checkout desc, c.updated_at desc limit 200`);

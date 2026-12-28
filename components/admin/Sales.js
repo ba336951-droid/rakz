@@ -129,7 +129,7 @@ export function Orders() {
   </Card>;
 }
 
-function CustomerModal({ id, onClose, openVisitor }) {
+function CustomerModal({ id, onClose, openVisitor, onDeleted }) {
   const [d] = useLoad('customers/' + id); const [notes, setNotes] = useState(null);
   if (!d) return <Modal title="العميل" onClose={onClose}><Empty>جارٍ التحميل...</Empty></Modal>;
   const c = d.customer;
@@ -140,15 +140,16 @@ function CustomerModal({ id, onClose, openVisitor }) {
     {d.visits.length > 0 && <><h4 className="font-bold mt-5 mb-2">زياراته للمتجر</h4><div className="divide-y divide-slate-100 text-sm">{d.visits.map(v => <button key={v.id} className="w-full flex justify-between py-2 hover:text-brand" onClick={() => openVisitor(v.id)}><span>{dt(v.first_seen)} · {v.device} · {srcOf(v)}</span><span>{v.pages} صفحة ←</span></button>)}</div></>}
     <Field label="ملاحظاتك عن العميل" className="mt-5"><textarea className="input" rows={2} value={notes ?? c.notes ?? ''} onChange={e => setNotes(e.target.value)} /></Field>
     <Save className="mt-3" onSave={() => api('customers/' + id, { method: 'PATCH', body: { notes: notes ?? c.notes ?? '' } })} />
+    <div className="mt-6 pt-4 border-t border-slate-100"><button type="button" className="text-sm font-semibold text-rose-600 underline" onClick={async () => { if (!confirm(`حذف حساب «${c.name}»${c.email ? ' (' + c.email + ')' : ''} نهائيًا؟ طلباته تبقى محفوظة، لكن الحساب ما يرجع.`)) return; try { await api('customers/' + id, { method: 'DELETE' }); onDeleted(); } catch (e) { alert(e.message || 'تعذّر الحذف'); } }}>حذف حساب العميل</button><p className="text-xs text-slate-400 mt-1">يحذف الحساب وبيانات الدخول فقط، وطلباته السابقة تبقى في قائمة الطلبات.</p></div>
   </Modal>;
 }
 export function Customers({ openVisitor }) {
-  const [q, setQ] = useState(''); const [rows] = useLoad(`customers?q=${encodeURIComponent(q)}`); const [open, setOpen] = useState(null);
+  const [q, setQ] = useState(''); const [rows, reload] = useLoad(`customers?q=${encodeURIComponent(q)}`); const [open, setOpen] = useState(null);
   const seg = c => (c.orders_count >= 3 ? ['عميل وفي', 'violet'] : c.orders_count === 2 ? ['عائد', 'green'] : Date.now() - new Date(c.last_seen) > 60 * 864e5 ? ['خامل', 'slate'] : ['جديد', 'blue']);
-  return <Card title={`قاعدة العملاء ${rows ? `(${rows.length})` : ''}`} action={<div className="flex gap-2"><input className="input !py-2 !w-44" placeholder="بحث بالاسم أو الجوال" value={q} onChange={e => setQ(e.target.value)} /><a className="btn btn-ghost !py-2 text-sm" href="/api/admin/customers/export">تصدير Excel</a></div>}>
+  return <Card title={`قاعدة العملاء ${rows ? `(${rows.length})` : ''}`} action={<div className="flex gap-2"><input className="input !py-2 !w-44" placeholder="بحث بالاسم أو الجوال أو البريد" value={q} onChange={e => setQ(e.target.value)} /><a className="btn btn-ghost !py-2 text-sm" href="/api/admin/customers/export">تصدير Excel</a></div>}>
     {!rows ? <Empty>جارٍ التحميل...</Empty> : !rows.length ? <Empty>كل من يطلب من متجرك يُحفظ هنا تلقائيًا: اسمه، جواله، عنوانه، مشترياته، ومن أين جاء.</Empty> : <Table head={['العميل', 'الجوال', 'المدينة', 'الطلبات', 'المشتريات', 'الشريحة', 'آخر ظهور']}>{rows.map(c => <tr key={c.id} className="cursor-pointer hover:bg-slate-50" onClick={() => setOpen(c.id)}>
       <Td><b>{c.name}</b></Td><Td><span dir="ltr">{c.phone}</span></Td><Td>{c.city}</Td><Td>{c.orders_count}</Td><Td><b>{money(c.total_spent)}</b></Td><Td><Badge tone={seg(c)[1]}>{seg(c)[0]}</Badge></Td><Td className="text-slate-500">{ago(c.last_seen)}</Td></tr>)}</Table>}
-    {open && <CustomerModal id={open} onClose={() => setOpen(null)} openVisitor={openVisitor} />}
+    {open && <CustomerModal id={open} onClose={() => setOpen(null)} openVisitor={openVisitor} onDeleted={() => { setOpen(null); reload(); }} />}
   </Card>;
 }
 
