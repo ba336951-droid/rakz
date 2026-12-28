@@ -77,7 +77,6 @@ export default function Checkout() {
               <div className="flex justify-between text-slate-600"><span className="flex items-center gap-1"><Truck className="w-4 h-4" />الشحن</span><span>{cart.shipping ? money(cart.shipping) : 'مجاني'}</span></div>
               {cart.codFee > 0 && <div className="flex justify-between text-slate-600"><span>رسوم الدفع عند الاستلام</span><span>{money(cart.codFee)}</span></div>}
               <div className="flex justify-between font-extrabold text-lg pt-2 border-t border-slate-100"><span>الإجمالي</span><span>{money(cart.total)}</span></div>
-              <p className="text-xs text-slate-400">شامل ضريبة القيمة المضافة ({money(cart.vat)})</p>
             </div>
             <button disabled={busy || !methods.length || !cart.lines.length} className="btn btn-brand w-full !py-4 text-base">{busy ? 'جارٍ تأكيد الطلب...' : pay === 'cod' || pay === 'bank' ? `تأكيد الطلب · ${money(cart.total)}` : `ادفع الآن · ${money(cart.total)}`}</button>
             <p className="text-xs text-center text-slate-400">بإتمام الطلب أنت توافق على <Link href="/page/terms" className="underline">الشروط والأحكام</Link> و<Link href="/page/returns" className="underline">سياسة الاسترجاع</Link></p>
