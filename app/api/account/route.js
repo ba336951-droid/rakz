@@ -27,7 +27,8 @@ export async function POST(req) {
     if (!mailReady()) return bad('استعادة كلمة المرور بالبريد غير متاحة الآن، تواصل معنا', 503);
     if (limited('cusrst:' + email, 3, 600000)) return bad('طلبت رموزًا كثيرة، حاول بعد 10 دقائق', 429);
     const [c] = await sql`select id, name, email from customers where lower(email)=${email} and pass is not null order by id limit 1`;
-    if (c) { try { await sendCode('cusrst', String(c.id), c.email, { name: c.name }); } catch (e) { console.error('customer reset mail failed', e.message); return bad('تعذّر إرسال الرمز إلى بريدك، حاول مرة أخرى', 502); } }
+    if (!c) { console.log('customer reset: no account for', maskMail(email)); return bad('ما لقينا حساب مسجّل بهذا البريد. تأكد إنه نفس البريد اللي سجّلت به، أو أنشئ حساب جديد.', 404); }
+    try { await sendCode('cusrst', String(c.id), c.email, { name: c.name }); console.log('customer reset: code mailed to', maskMail(c.email)); } catch (e) { console.error('customer reset mail failed', e.message); return bad('تعذّر إرسال الرمز إلى بريدك، حاول مرة أخرى', 502); }
     return json({ reset: true, to: maskMail(email) });
   }
   if (act === 'reset') {

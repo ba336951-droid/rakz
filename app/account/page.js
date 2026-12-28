@@ -40,7 +40,7 @@ export default function Account() {
       {err && <div role="alert" className="mt-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 text-sm font-medium">{err}</div>}
       {reset ? <form onSubmit={submit} className="mt-5 space-y-4">
         {reset.to ? <>
-          <p className="text-sm text-slate-600 text-center leading-7">إذا البريد مسجّل عندنا، وصلك رمز من 6 أرقام على <b dir="ltr">{reset.to}</b><br />اكتبه هنا مع كلمة المرور الجديدة. (شيّك على الرسائل غير المرغوبة لو ما لقيته)</p>
+          <p className="text-sm text-slate-600 text-center leading-7">أرسلنا رمزًا من 6 أرقام إلى <b dir="ltr">{reset.to}</b><br />اكتبه هنا مع كلمة المرور الجديدة. (شيّك على الرسائل غير المرغوبة لو ما لقيته)</p>
           <input className="input text-center text-xl tracking-widest" dir="ltr" inputMode="numeric" autoComplete="one-time-code" autoFocus required maxLength={6} placeholder="------" value={f.code} onChange={set('code')} aria-label="رمز الاستعادة" />
           <label className="block"><span className="text-sm font-semibold mb-1.5 block">كلمة المرور الجديدة</span><span className="relative block"><input className="input" required type={showPw ? 'text' : 'password'} dir="ltr" style={{ textAlign: 'right' }} minLength={8} maxLength={100} autoComplete="new-password" value={f.password} onChange={set('password')} /><button type="button" onClick={() => setShowPw(!showPw)} className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-500">{showPw ? 'إخفاء' : 'إظهار'}</button></span><span className="text-xs text-slate-400 mt-1 block">8 أحرف على الأقل</span></label>
           <button disabled={busy} className="btn btn-brand w-full !py-3.5">{busy ? 'لحظة...' : 'تغيير كلمة المرور والدخول'}</button>
