@@ -1,5 +1,5 @@
 import { sql, ready, getSettings } from '@/lib/db';
-import { torodHookOk, okUrl } from '@/lib/ship';
+import { torodHookOk, torodReady, okUrl } from '@/lib/ship';
 import { json, str } from '@/lib/http';
 
 // Torod's status webhook. It only ever moves an order forward (shipped, then delivered) and fills in the tracking details;
@@ -10,7 +10,11 @@ export async function POST(req) {
   try {
     await ready();
     const s = await getSettings();
-    if (!torodHookOk(s, rawBody, req.headers.get('x-torod-signature'), ev)) return json({ error: 'unauthorized' }, 401);
+    if (!torodHookOk(s, rawBody, req.headers.get('x-torod-signature'), ev, req.headers.get('authorization'))) {
+      // Says why, never what: which proof arrived and whether keys are saved, so a refused notification can be diagnosed from the logs.
+      console.warn('torod hook refused', JSON.stringify({ keys: torodReady(s), signed: !!req.headers.get('x-torod-signature'), auth: !!req.headers.get('authorization'), bodySecret: !!ev?.client_secret_key, fields: Object.keys(ev || {}).slice(0, 30) }));
+      return json({ error: 'unauthorized' }, 401);
+    }
     const oid = str(ev.order_id, 40), tr = str(ev.tracking_id, 60);
     if (!oid && !tr) return json({ ok: true });
     const [o] = await sql`select * from orders where (${oid} <> '' and torod_order = ${oid}) or (${tr} <> '' and tracking_no = ${tr}) order by id desc limit 1`;
