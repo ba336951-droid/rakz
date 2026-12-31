@@ -12,7 +12,10 @@ export function Overview({ go }) {
   const [days, setDays] = useState(30);
   const [d] = useLoad(`overview?days=${days}`, [], 30000);
   if (!d) return <Empty>جارٍ تحميل الإحصائيات...</Empty>;
-  const { kpi: k, funnel: f, pending: p, prev: pv = {}, extra: x = {} } = d;
+  const { kpi: k, funnel: f, pending: p, prev: pv = {}, extra: x = {}, activity: a = {} } = d;
+  const H = ({ children }) => <h3 className="text-sm font-bold text-slate-500 !mt-7">{children}</h3>;
+  const Now = ({ label, value, sub }) => <div className="rounded-xl bg-white/10 px-4 py-3"><div className="text-xs text-white/70">{label}</div><div className="text-3xl font-extrabold mt-1">{value ?? 0}</div>{sub && <div className="text-[11px] text-white/60 mt-0.5">{sub}</div>}</div>;
+  const Tiny = ({ label, value }) => <div className="rounded-lg bg-white/5 px-3 py-2 flex items-center justify-between gap-2"><span className="text-xs text-white/70 truncate">{label}</span><b>{value ?? 0}</b></div>;
   const delta = (a, b) => (b > 0 ? ((a - b) / b) * 100 : a > 0 ? null : 0);
   const KPI = ({ icon, tone, label, value, sub, cur, old }) => { const g = old === undefined ? undefined : delta(cur, old);
     return <div className="card p-4 sm:p-5"><div className="flex items-start justify-between gap-2"><span className={`grid place-items-center w-10 h-10 rounded-xl ${tone}`}><Icon n={icon} className="w-5 h-5" /></span>
@@ -31,7 +34,21 @@ export function Overview({ go }) {
         <div className="flex rounded-xl bg-white border border-slate-200 p-1 text-sm">{[[1, 'اليوم'], [7, '7 أيام'], [30, '30 يومًا'], [90, '90 يومًا']].map(([n, l]) => <button key={n} onClick={() => setDays(n)} className={`px-3 py-1.5 rounded-lg font-medium ${days === n ? 'bg-ink text-white' : 'text-slate-600'}`}>{l}</button>)}</div>
       </div>
     </div>
+    <div className="rounded-2xl bg-ink text-white p-4 sm:p-5">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-3"><h3 className="font-extrabold flex items-center gap-2"><span className="relative flex w-2.5 h-2.5"><span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" /><span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400" /></span>النشاط الآن</h3><span className="text-xs text-white/60">تظهر لك أنت فقط · أرقام اليوم بتوقيت الرياض</span></div>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <Now label="متصل الآن (آخر 5 دقائق)" value={a.online5} />
+        <Now label="زاروا اليوم" value={a.today_visitors} sub={`${a.today_new || 0} منهم أول زيارة`} />
+        <Now label="تسجيل دخول اليوم" value={a.logins} />
+        <Now label="تسجيل خروج اليوم" value={a.logouts} />
+      </div>
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 mt-3">
+        <Tiny label="صفحات تصفّحوها" value={a.pageviews} /><Tiny label="شاهدوا منتجًا" value={a.viewed} /><Tiny label="أضافوا للسلة" value={a.carted} />
+        <Tiny label="بدأوا الدفع" value={a.checkout} /><Tiny label="طلبات اليوم" value={a.orders} /><Tiny label="حسابات جديدة" value={a.signups} />
+      </div>
+    </div>
     {todo.length > 0 && <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">{todo.map(([t, to]) => <button key={t} onClick={() => go(to)} className="text-right rounded-2xl border border-amber-200 bg-amber-50 text-amber-900 px-4 py-3 text-sm font-semibold hover:bg-amber-100">{t} ←</button>)}</div>}
+    <H>ملخص الفترة المختارة</H>
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
       <KPI icon="money" tone="bg-emerald-50 text-emerald-600" label="المبيعات" value={money(k.revenue)} sub={`اليوم: ${money(k.today_rev)}`} cur={k.revenue} old={pv.revenue} />
       <KPI icon="orders" tone="bg-sky-50 text-sky-600" label="الطلبات" value={k.orders} sub={`اليوم: ${k.today_orders} · ${x.units || 0} قطعة مباعة`} cur={k.orders} old={pv.orders} />
@@ -44,10 +61,12 @@ export function Overview({ go }) {
       <Mini icon="tag" label="خصومات الكوبونات" value={money(x.discounts)} sub={`${x.with_coupon || 0} طلب`} />
       <Mini icon="x" label="ملغي / مسترجع" value={`${x.cancelled || 0} / ${x.returned || 0}`} />
     </div>
+    <H>الاتجاه اليومي</H>
     <div className="grid lg:grid-cols-2 gap-4">
       <Card title="المبيعات"><Area data={d.series} k="revenue" label="المبيعات اليومية" fmt={money} color="#059669" /></Card>
       <Card title="الزوار"><Area data={d.series} k="visitors" label="الزوار يوميًا" color="#6366f1" /></Card>
     </div>
+    <H>الطلبات والمخزون</H>
     <div className="grid lg:grid-cols-3 gap-4">
       <Card className="lg:col-span-2" title="آخر الطلبات" action={<button onClick={() => go('orders')} className="text-sm font-semibold text-slate-500 hover:text-ink">كل الطلبات ←</button>}>
         {!d.recent?.length ? <Empty>لا طلبات بعد. أول طلب يوصلك يظهر هنا.</Empty> : <Table head={['الطلب', 'العميل', 'المدينة', 'الدفع', 'الحالة', 'المبلغ', 'الوقت']}>{d.recent.map(o => <tr key={o.id} className="hover:bg-slate-50 cursor-pointer" onClick={() => go('orders')}>
@@ -59,12 +78,17 @@ export function Overview({ go }) {
           {s.track_stock && <div className="h-1.5 rounded-full bg-slate-100 mt-1.5 overflow-hidden"><div className={`h-full rounded-full ${s.stock <= 5 ? 'bg-amber-500' : 'bg-emerald-500'}`} style={{ width: `${Math.min(100, Math.max(3, s.stock * 2))}%` }} /></div>}</div>)}</div>}
       </Card>
     </div>
-    <Card title="قمع التحويل — أين يخرج العملاء؟">
+    <H>التحويل والصفحات</H>
+    <div className="grid lg:grid-cols-3 gap-4">
+    <Card className="lg:col-span-2" title="قمع التحويل — أين يخرج العملاء؟">
       <div className="grid sm:grid-cols-5 gap-3">{steps.map(([l, v], i) => <div key={l} className="rounded-xl bg-slate-50 p-3"><div className="text-xs text-slate-500">{l}</div><div className="text-xl font-extrabold mt-0.5">{v}</div>
         <div className="h-1.5 rounded-full bg-slate-200 mt-2 overflow-hidden"><div className="h-full rounded-full bg-brand" style={{ width: `${f.visitors ? Math.max(2, (v / f.visitors) * 100) : 0}%` }} /></div>
         <div className="text-[11px] text-slate-400 mt-1.5">{i === 0 ? 'نقطة البداية' : `${pct(v, steps[i - 1][1])} من السابقة`}</div></div>)}</div>
       <p className="text-xs text-slate-400 mt-3 leading-6">أكبر هبوط بين خطوتين هو أول ما تصلحه: هبوط عند «شاهدوا منتجًا» يعني الصور والأسعار، عند «أضافوا للسلة» يعني الوصف والثقة، وعند «بدأوا الدفع» يعني الشحن وطرق الدفع.</p>
     </Card>
+    <Card title="أكثر الصفحات زيارة اليوم">{!d.pagesToday?.length ? <Empty>لا زيارات اليوم بعد</Empty> : <div className="space-y-2.5 text-sm">{d.pagesToday.map(pg => <div key={pg.path} className="flex justify-between gap-2"><span className="truncate" title={pg.path}>{pg.title || pg.path}</span><b className="shrink-0">{pg.c}</b></div>)}</div>}</Card>
+    </div>
+    <H>من أين يأتون وماذا يشترون</H>
     <div className="grid md:grid-cols-2 xl:grid-cols-4 gap-4">
       <Card title="مصادر الزيارات">{!d.sources.length ? <Empty>لا زيارات بعد</Empty> : <div className="space-y-2.5">{d.sources.map(s => <div key={s.src} className="flex justify-between text-sm gap-2"><span dir="auto" className="truncate">{s.src}</span><span className="whitespace-nowrap">{s.visitors} زائر · <b className="text-emerald-600">{s.buyers} مشترٍ</b></span></div>)}</div>}</Card>
       <Card title="الأكثر مبيعًا">{!d.top.length ? <Empty>لا مبيعات بعد</Empty> : <div className="space-y-2.5">{d.top.map((t, i) => <div key={t.name} className="flex justify-between text-sm gap-2"><span className="truncate"><span className="text-slate-400 font-bold ml-1.5">{i + 1}</span>{t.name}</span><span className="whitespace-nowrap">{t.qty} × · <b>{money(t.revenue)}</b></span></div>)}</div>}</Card>

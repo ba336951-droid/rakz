@@ -5,6 +5,8 @@ import { json, bad, body, str } from '@/lib/http';
 import { limited, ipOf, hashPass, checkPass, getCustomer, setCustomerCookie } from '@/lib/auth';
 import { mailReady, sendCode, checkCode, maskMail } from '@/lib/mail';
 
+// Sign-ins and sign-outs are logged as events so the owner's dashboard can count today's.
+const logEv = (type, id) => sql`insert into events(visitor_id, type, path, title) values(${'cus-' + id}, ${type}, '/account', ${type === 'login' ? 'تسجيل دخول' : 'تسجيل خروج'})`.catch(() => {});
 export async function GET() {
   await ready();
   const c = await getCustomer();
@@ -16,7 +18,7 @@ export async function GET() {
 export async function POST(req) {
   await ready();
   const b = await body(req), act = str(b.action, 20);
-  if (act === 'logout') { (await cookies()).delete('cus'); return json({ ok: true }); }
+  if (act === 'logout') { const cu = await getCustomer().catch(() => null); if (cu) await logEv('logout', cu.id); (await cookies()).delete('cus'); return json({ ok: true }); }
   if (limited('acc:' + ipOf(req), 12, 600000)) return bad('محاولات كثيرة، حاول بعد قليل', 429);
   const phone = normPhone(b.phone), pass = String(b.password || '');
   const email = str(b.email, 120).toLowerCase();
@@ -38,7 +40,7 @@ export async function POST(req) {
     const [c] = await sql`select id from customers where lower(email)=${email} and pass is not null order by id limit 1`;
     if (!c || !(await checkCode('cusrst', String(c.id), str(b.code, 10)))) return bad('الرمز غير صحيح أو انتهت مدته');
     await sql`update customers set pass=${hashPass(pass)}, email_verified=true, last_seen=now() where id=${c.id}`;
-    await setCustomerCookie(c.id);
+    await setCustomerCookie(c.id); await logEv('login', c.id);
     return json({ ok: true });
   }
   if (!phone && act !== 'login') return bad('رقم الجوال غير صحيح — مثال: 05XXXXXXXX');
@@ -50,7 +52,7 @@ export async function POST(req) {
     const [c] = ex
       ? await sql`update customers set name=${d.name}, pass=${d.pass}, email=${d.email}, email_verified=true, last_seen=now() where id=${ex.id} returning id`
       : await sql`insert into customers(name, phone, pass, email, email_verified) values(${d.name}, ${phone}, ${d.pass}, ${d.email}, true) returning id`;
-    await setCustomerCookie(c.id);
+    await setCustomerCookie(c.id); await logEv('login', c.id);
     return json({ ok: true });
   }
   if (act === 'register') {
@@ -70,7 +72,7 @@ export async function POST(req) {
     const [c] = ex
       ? await sql`update customers set name=${name}, pass=${hashPass(pass)}, email=coalesce(${email || null}, email), last_seen=now() where id=${ex.id} returning id`
       : await sql`insert into customers(name, phone, pass, email) values(${name}, ${phone}, ${hashPass(pass)}, ${email || null}) returning id`;
-    await setCustomerCookie(c.id);
+    await setCustomerCookie(c.id); await logEv('login', c.id);
     return json({ ok: true });
   }
   if (act === 'login') {
@@ -79,7 +81,7 @@ export async function POST(req) {
     const [c] = email ? await sql`select id, pass from customers where lower(email)=${email} and pass is not null order by id limit 1` : await sql`select id, pass from customers where phone=${phone}`;
     if (!c?.pass || !checkPass(pass, c.pass)) return bad('البريد أو كلمة المرور غير صحيحة', 401);
     await sql`update customers set last_seen=now() where id=${c.id}`;
-    await setCustomerCookie(c.id);
+    await setCustomerCookie(c.id); await logEv('login', c.id);
     return json({ ok: true });
   }
   return bad('طلب غير معروف');

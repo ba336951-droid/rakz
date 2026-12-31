@@ -119,7 +119,8 @@ async function handle(req, ctx) {
     const since = sql`now() - make_interval(days => ${days})`;
     const good = sql`status not in ('cancelled','returned','awaiting_payment')`;
     const prev = sql`created_at >= now() - make_interval(days => ${days * 2}) and created_at < now() - make_interval(days => ${days})`;
-    const [[k], series, [f], top, sources, devices, pays, low, [live], cities, [pend], [pk], recent, [ex], stock] = await Promise.all([
+    const day0 = sql`(date_trunc('day', now() at time zone 'Asia/Riyadh') at time zone 'Asia/Riyadh')`; // midnight in Riyadh
+    const [[k], series, [f], top, sources, devices, pays, low, [live], cities, [pend], [pk], recent, [ex], stock, [act], pagesToday] = await Promise.all([
       sql`select coalesce(sum(total),0)::float revenue, count(*)::int orders, coalesce(avg(total),0)::float aov, count(distinct customer_id)::int buyers,
             coalesce(sum(total) filter (where created_at >= current_date),0)::float today_rev, count(*) filter (where created_at >= current_date)::int today_orders
           from orders where ${good} and created_at >= ${since}`,
@@ -153,8 +154,17 @@ async function handle(req, ctx) {
             (select count(*)::int from customers) customers, (select count(*)::int from customers where first_seen >= ${since}) new_customers
           from orders where created_at >= ${since}`,
       sql`select id, name, stock, track_stock, active from products order by active desc, stock limit 8`,
+      sql`select (select count(*)::int from visitors where last_seen > now() - interval '5 minutes') online5,
+            (select count(*)::int from visitors where last_seen >= ${day0}) today_visitors, (select count(*)::int from visitors where first_seen >= ${day0}) today_new,
+            (select count(*)::int from customers where first_seen >= ${day0}) signups, (select count(*)::int from orders where created_at >= ${day0}) orders,
+            count(*) filter (where type='login')::int logins, count(*) filter (where type='logout')::int logouts,
+            count(*) filter (where type='pageview')::int pageviews, count(distinct visitor_id) filter (where type='product_view')::int viewed,
+            count(distinct visitor_id) filter (where type='add_to_cart')::int carted, count(distinct visitor_id) filter (where type='checkout_start')::int checkout,
+            count(*) filter (where type='whatsapp')::int whatsapp
+          from events where created_at >= ${day0}`,
+      sql`select path, max(title) title, count(*)::int c from events where type in ('pageview','product_view') and created_at >= ${day0} and path is not null group by 1 order by 3 desc limit 6`,
     ]);
-    return json({ kpi: k, prev: pk, recent, extra: ex, stock, series, funnel: f, top, sources, devices, pays, low, live: live.c, cities, pending: pend, days });
+    return json({ kpi: k, prev: pk, recent, extra: ex, stock, series, funnel: f, top, sources, devices, pays, low, live: live.c, cities, pending: pend, days, activity: act, pagesToday });
   }
   if (route === 'GET live') {
     const rows = await sql`select v.*, c.name customer, c.phone from visitors v left join customers c on c.id=v.customer_id where v.last_seen > now() - interval '2 minutes' and v.left_at is null order by v.last_seen desc limit 100`;
