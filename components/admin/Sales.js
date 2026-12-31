@@ -42,7 +42,7 @@ export function Overview({ go }) {
         <Now label="تسجيل دخول اليوم" value={a.logins} />
         <Now label="تسجيل خروج اليوم" value={a.logouts} />
       </div>
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 mt-3">
+      <div className="grid grid-cols-2 sm:grid-cols-3 2xl:grid-cols-6 gap-2 mt-3">
         <Tiny label="صفحات تصفّحوها" value={a.pageviews} /><Tiny label="شاهدوا منتجًا" value={a.viewed} /><Tiny label="أضافوا للسلة" value={a.carted} />
         <Tiny label="بدأوا الدفع" value={a.checkout} /><Tiny label="طلبات اليوم" value={a.orders} /><Tiny label="حسابات جديدة" value={a.signups} />
       </div>
